@@ -1,0 +1,59 @@
+---
+// src/layouts/BaseLayout.astro
+import SEOHead, { type FAQItem, type ListSchemaItem } from '../components/SEOHead.astro';
+import Navbar, { type PageAnchor } from '../components/Navbar.astro';
+import MegaFooter from '../components/MegaFooter.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  ogType?: 'website' | 'article';
+  modifiedTime?: string;
+  faqs?: FAQItem[];
+  itemList?: { name: string; items: ListSchemaItem[] };
+  anchors?: PageAnchor[];
+}
+
+const { title, description, ogType, modifiedTime, faqs, itemList, anchors } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN" class="scroll-smooth">
+  <head>
+    <SEOHead
+      title={title}
+      description={description}
+      ogType={ogType}
+      modifiedTime={modifiedTime}
+      faqs={faqs}
+      itemList={itemList}
+    />
+  </head>
+  <body class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-blue-100 selection:text-[#1E40AF]">
+    <Navbar anchors={anchors} />
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <slot />
+    </main>
+    <MegaFooter />
+
+    <script>
+      document.addEventListener('click', async (e) => {
+        const btn = (e.target as HTMLElement).closest('[data-copy-coupon]') as HTMLElement | null;
+        if (!btn) return;
+        const code = btn.getAttribute('data-copy-coupon');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code);
+          const original = btn.innerHTML;
+          btn.textContent = `已复制: ${code}`;
+          setTimeout(() => {
+            btn.innerHTML = original;
+          }, 1800);
+        } catch {
+          prompt('请手动复制优惠码：', code);
+        }
+      });
+    </script>
+  </body>
+</html>

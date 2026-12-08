@@ -1,0 +1,75 @@
+---
+title: "Shadowsocks / Trojan / VLESS / Hysteria2 四大代理协议深度对比 (2027)"
+description: "从加密原理、抗深度包检测 (DPI)、CPU 功耗、弱网吞吐与客户端兼容性五个维度，全面对比 Shadowsocks、Trojan、VLESS (Reality) 与 Hysteria2。"
+category: "协议科普"
+updatedAt: "2027-12-08"
+faqs:
+  - q: "2027 年买机场，VLESS 一定比 Shadowsocks 更好吗？"
+    a: "不一定。如果机场底层是全 IEPL 或 IPLC 专线（流量走运营商内网过境，不经过公网防火墙检测），Shadowsocks (AEAD) 和 VLESS 在速度与稳定性上几乎没有体感差异；但如果是直连或半中转线路，VLESS (Reality) 的抗封锁能力远胜裸奔 SS。"
+  - q: "Trojan 协议为什么在企业内网和校园网里特别稳？"
+    a: "Trojan 将代理流量完整封装在标准的 TLS 1.3 (HTTPS 443 端口) 握手之中，对中间防火墙而言与访问普通海外 HTTPS 网站几乎无异，因此极难被企业网关或校园网精准限速。"
+  - q: "Hysteria2 速度那么快，为什么不是所有专线机场都主推它？"
+    a: "Hysteria2 基于 UDP (QUIC) 协议通过激进发包对抗丢包，在弱网和公网直连环境下奇效显著；但国内部分地区运营商存在 UDP QoS 限速，且 IEPL 专线本身丢包率极低，用 TCP 系的 VLESS/Trojan/SS 反而更稳更省电。"
+  - q: "老旧路由器（如 OpenWrt 内存只有 128MB）适合跑哪种协议？"
+    a: "优先选择 Shadowsocks 或 VLESS（无二次加密）。Trojan 与 Hysteria2 的 TLS/QUIC 加解密对低端路由器 CPU 压力较大，容易导致跑不满宽带。"
+  - q: "同一家机场同时提供 VLESS 和 Shadowsocks，我该选哪个？"
+    a: "在 Clash Verge Rev、Shadowrocket、sing-box 等新版客户端上，优先选 VLESS（零冗余加密、延迟低、手机省电）；若需兼容老旧设备或软路由，再切回 Shadowsocks。"
+---
+import ProviderCard from '../../components/ProviderCard.astro';
+
+在挑选机场或自建代理节点时，用户最常看到的四个技术名词就是 **Shadowsocks（SS）**、**Trojan**、**VLESS** 与 **Hysteria2（Hy2）**。很多评测文章只停留在“新协议比老协议好”的笼统结论，但实际上，**协议必须结合底层线路架构（IEPL/IPLC 专线 vs 公网直连）和客户端硬件来选**。
+
+本文从底层传输原理、抗检测能力、性能开销、弱网表现与实测适配五个维度，帮你彻底理清四大主流协议的适用边界。
+
+---
+
+## 一、四大核心协议参数全景对比表
+
+| 对比维度 | Shadowsocks (AEAD/2022) | Trojan | VLESS (TLS / Reality) | Hysteria2 (QUIC) |
+| :--- | :--- | :--- | :--- | :--- |
+| **底层传输协议** | TCP / UDP | TCP (标准 TLS) | TCP / XTCP (TLS / Reality) | UDP (基于 QUIC) |
+| **加密与伪装特征** | 纯随机加密流，无伪装 | 完整模拟 HTTPS 网站流量 | 轻量无冗余加密 + Reality 偷取大站证书 | 伪装 HTTP/3 流量 + 暴力拥塞控制 |
+| **抗公网 DPI 能力** | 弱（裸奔直连极易被封） | 极强（HTTPS 443 伪装） | 极强（消除 TLS 指纹特征） | 强（但易受运营商 UDP QoS 限速） |
+| **CPU 与手机耗电** | 极低（路由器最友好） | 中等（标准 TLS 握手） | 低（去除 VMess 冗余加密） | 中高（UDP 高频发包较耗电） |
+| **弱网 / 晚高峰表现** | 依赖专线质量 | 稳定，适合专线与中转 | 极稳，目前专线机场绝对主流 | 弱网/高丢包直连环境下表现封神 |
+| **代表专线机场** | 幕光加速、闪电鼠、极连云 | 灵动云、极连云、光速云 | 神行加速、大佬云、环球梯、云界线、梯子云、浪网 | 新一代多协议混合专线 |
+
+---
+
+## 二、逐项深度拆解：每个协议解决什么问题？
+
+### 1. Shadowsocks（SS）：极简高效的“专线常青树”
+Shadowsocks 诞生最早，设计哲学是“极致轻量化”。它不对流量做复杂的 HTTP/TLS 伪装，而是直接采用 `AES-128-GCM`、`ChaCha20-Poly1305` 或新版 `2022-blake3` 算法进行对称加密。
+- **常见误区**：很多人以为 SS 已经过时了。其实过时的是“公网直连裸奔 SS”。在 **IEPL / IPLC 专线** 环境下，流量走的是运营商内网点对点通道，根本不经过公网防火墙的深度包检测。此时 SS 极低的协议头开销和极快的握手速度反而是巨大优势。
+- **典型代表**：本库中的 **幕光加速**、**极连云**、**光速云**、**闪电鼠** 均提供高品质专线 SS 节点。
+
+### 2. Trojan：伪装成 HTTPS 的“隐身专家”
+Trojan 的思路非常巧妙：既然互联网上 90% 的流量都是加密的 HTTPS（443 端口），那就直接把代理流量伪装成正常的 HTTPS 请求。服务端配合 Nginx 甚至可以正常返回真实网页，只有携带正确密码的客户端请求才会被转发至代理出口。
+- **优势场景**：在管控严格的公司内网、高校校园网或高干扰地区，Trojan 的连通率常年位居第一梯队。
+- **典型代表**：**灵动云**（纯 Trojan 专线）、**极连云**（Trojan + SS 全 IPLC）、**光速云**。
+
+### 3. VLESS（含 Vision / Reality）：2027 年 IEPL 专线的绝对主力
+VLESS 是 Xray 团队在反思 VMess 性能开销后推出的新一代轻量协议。它彻底移除了协议层的多余加密，把加密完全交给外层 TLS 或 **Reality** 处理，实现了“零重复加密”。
+- **为什么本库过半一线 IEPL 专线都选 VLESS？**
+  - **更低延迟与更低功耗**：减少一次加解密意味着手机 5G 续航更长、MacBook 不发烫。
+  - **生态全面普及**：Clash Verge Rev、FlClash、Shadowrocket、Stash、v2rayN、sing-box 全部原生支持。
+- **典型代表**：**神行加速**、**大佬云**、**环球梯**、**云界线**、**梯子云**、**浪网 (WaveNet)**。
+
+<ProviderCard slug="shenxing-jiasu" />
+
+### 4. Hysteria2（Hy2）：弱网与高丢包环境的“暴力破局者”
+传统 TCP 协议一旦遇到网络丢包，就会触发拥塞控制算法主动降速（导致 100M 宽带晚高峰只剩 5M）。Hysteria2 基于 UDP 上的 QUIC 协议，采用自定义激进拥塞控制（Brutal），**即使在 10%–20% 丢包率的恶劣公网上，也能强行拉满宽带**。
+- **局限性**：部分省份宽带运营商（尤其是移动和电信晚高峰）会对大流量 UDP 实施 QoS 限速甚至断流，因此在高质量 IEPL 专线上，TCP 系的 VLESS/Trojan 依然是更稳妥的主力。
+
+---
+
+## 三、不同场景下的协议选择决策树
+
+1. **日常主力办公 / 编程 / AI 研发（预算 ¥15–¥30/月）**：
+   - 首选 **IEPL 专线 + VLESS 或 Trojan**，延迟低、不断流、SSH 不掉线。
+2. **多协议冗余（同时有旧设备、软路由和最新手机）**：
+   - 选择同时下发 **VLESS + Shadowsocks** 或 **Trojan + Shadowsocks** 的机场（如闪电鼠、光速云、极连云）。
+3. **重度 4K/8K 流媒体与大流量下载**：
+   - 优先关注 **全节点 1x 倍率** 与 **专线带宽上限**，协议选 VLESS 或 Trojan 均可轻松跑满 500Mbps–1000Mbps。
+
+<ProviderCard slug="guangsuyun" />

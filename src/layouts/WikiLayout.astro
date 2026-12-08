@@ -1,0 +1,120 @@
+---
+// src/layouts/WikiLayout.astro
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import DocsSidebar from '../components/DocsSidebar.astro';
+import { PROVIDERS } from '../data/providers';
+import type { FAQItem } from '../components/SEOHead.astro';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  updatedAt?: string;
+  headings?: Heading[];
+  faqs?: FAQItem[];
+}
+
+const { title, description, updatedAt, headings = [], faqs } = Astro.props;
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const top5 = [...PROVIDERS].sort((a, b) => b.score - a.score).slice(0, 5);
+---
+
+<BaseLayout title={title} description={description} ogType="article" modifiedTime={updatedAt} faqs={faqs}>
+  <Breadcrumb currentTitle={title} />
+
+  <div class="flex flex-col lg:flex-row gap-6 items-start">
+    <DocsSidebar />
+
+    <article class="flex-1 min-w-0 bg-white border border-slate-200 rounded-lg p-6 sm:p-8">
+      <header class="pb-5 mb-6 border-b border-slate-200">
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-snug">
+          {title}
+        </h1>
+        <p class="text-sm text-slate-600 mt-2">{description}</p>
+        {updatedAt && (
+          <div class="text-xs text-slate-400 font-mono mt-3 tabular-nums">
+            作者：N编辑部 · 最后校对：{updatedAt} · 数据与全库评测同步
+          </div>
+        )}
+      </header>
+
+      <div class="prose prose-slate max-w-none prose-headings:scroll-mt-28 prose-a:text-[#1E40AF] prose-code:text-slate-800">
+        <slot />
+      </div>
+
+      {faqs && faqs.length > 0 && (
+        <section id="faq" class="mt-10 pt-6 border-t border-slate-200 scroll-mt-28">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-bold text-slate-900">常见问题解答（FAQ）</h2>
+            <span class="text-xs font-mono text-slate-400 tabular-nums">{faqs.length} 组问答 · 已接入 FAQPage Schema</span>
+          </div>
+          <div class="space-y-2.5">
+            {faqs.map((item, idx) => (
+              <details open={idx === 0} class="group bg-[#F8FAFC] border border-slate-200 rounded-md">
+                <summary class="flex items-center justify-between cursor-pointer list-none px-4 py-3 text-sm font-semibold text-slate-900 select-none">
+                  <span>{idx + 1}. {item.q}</span>
+                  <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </summary>
+                <div class="px-4 pb-3.5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/70 pt-2.5">
+                  {item.a}
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+    </article>
+
+    <aside class="w-full xl:w-64 shrink-0 space-y-4 xl:sticky xl:top-28">
+      {tocHeadings.length > 0 && (
+        <div class="bg-white border border-slate-200 rounded-lg p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-900 pb-2 mb-2 border-b border-slate-100">
+            本页大纲
+          </div>
+          <ul class="space-y-1.5 text-xs">
+            {tocHeadings.map((h) => (
+              <li class={h.depth === 3 ? 'pl-3' : ''}>
+                <a href={`#${h.slug}`} class="text-slate-600 hover:text-[#1E40AF] transition-colors line-clamp-1">
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-900">综合 Top 5 推荐</span>
+          <a href="/ranks" class="text-[11px] text-[#1E40AF] hover:underline">完整榜 →</a>
+        </div>
+        <ol class="space-y-2.5">
+          {top5.map((p, idx) => (
+            <li class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class={`w-4 h-4 rounded text-[10px] font-mono font-bold flex items-center justify-center shrink-0 ${idx === 0 ? 'bg-[#1E40AF] text-white' : 'bg-slate-100 text-slate-600'}`}>
+                  {idx + 1}
+                </span>
+                <a href={`/review/${p.slug}`} class="font-medium text-slate-800 hover:text-[#1E40AF] truncate">
+                  {p.name}
+                </a>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 tabular-nums">
+                <span class="text-slate-500">¥{p.monthlyPrice}</span>
+                <span class="font-mono font-semibold text-[#059669]">{p.score}</span>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>

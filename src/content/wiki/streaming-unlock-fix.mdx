@@ -1,0 +1,32 @@
+---
+title: "Netflix 仅显示自制剧与 Disney+ 报错 83/73 修复指南 (2027)"
+description: "解决 Netflix 搜不到非自制剧、提示检测到代理/解锁工具，以及 Disney+ 报错 Error Code 83/73 的节点切换与分流修复方案。"
+category: "故障排查"
+updatedAt: "2027-12-08"
+faqs:
+  - q: "为什么打开 Netflix 能看《怪奇物语》，却搜不到《绝命毒师》？"
+    a: "这说明你当前连接的节点 IP 仅解锁「Netflix 自制剧（Originals）」，未通过版权剧的原生 IP 检测。请在客户端切换至机场标注的「流媒体解锁 / 原生落地」节点（常见香港、新加坡、台湾、日本节点）。"
+  - q: "Disney+ 打开提示 Error Code 73（地区不可用）怎么解决？"
+    a: "Error 73 代表当前节点 IP 被 Disney+ 识别为不支持地区或代理机房 IP。请切换至标注支持 Disney+ 解锁的新加坡、香港、日本或美国原生节点，并彻底重启 App。"
+  - q: "为什么电脑浏览器看 Netflix 只有 1080P，看不到 4K 画质？"
+    a: "Chrome 浏览器受限于 DRM 版权协议，在 Windows 上最高仅支持 720P/1080P；想要观看 4K HDR，请使用 Windows 版 Microsoft Edge、macOS Safari 或 Apple TV / 智能电视原生 App。"
+  - q: "看 4K 流媒体每小时大概消耗多少流量？"
+    a: "Netflix / Disney+ 4K HDR 视频码率约 15–25Mbps，每小时消耗约 7GB–10GB 流量。重度追剧用户建议选择 300GB–1.2TB 档位且全节点 1x 倍率的专线。"
+  - q: "流媒体追剧党最推荐哪几家大流量 1x 倍率专线？"
+    a: "榴莲云（140G–800G）、环球梯（最高 1.2TB）、极连云（全 IPLC 2.5Gbps 原生 IP）与浪网（最高 2.0TB）均非常适合 4K/8K 影音发烧友。"
+---
+import ProviderCard from '../../components/ProviderCard.astro';
+
+想在周末舒舒服服追一部 4K HDR 的 Netflix 或 Disney+ 新剧，却遇到“仅显示自制剧”“检测到您正在使用代理”或“Error 73”，核心原因在于 **节点落地 IP 被流媒体风控拦截**。
+
+## 一、流媒体全解锁三步排障法
+
+1. **认准原生解锁地区**：追中文/港台/日漫剧优先选 **香港、台湾、新加坡、日本** 原生落地；追美剧/HBO Max 优先选 **美国** 原生节点。
+2. **客户端策略组精准分流**：在 Clash Verge Rev / Stash 的「策略组」中，将 `Netflix` 与 `Disney+` 独立指向已验证全解锁的节点，避免跟随自动测速切到未解锁节点。
+3. **重启 App 清除风控缓存**：切换节点后，手机/Apple TV 端务必从后台划掉 Netflix / Disney+ 进程再重新打开，否则 App 会继续沿用旧的地区缓存。
+
+## 二、4K/8K 流媒体全解锁大流量专线推荐
+
+<ProviderCard slug="liulianyun" />
+
+<ProviderCard slug="jilianyun" />

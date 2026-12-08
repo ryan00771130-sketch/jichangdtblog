@@ -1,0 +1,144 @@
+---
+// src/components/SEOHead.astro
+export interface FAQItem {
+  q: string;
+  a: string;
+}
+
+export interface ListSchemaItem {
+  name: string;
+  url: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  faqs?: FAQItem[];
+  itemList?: { name: string; items: ListSchemaItem[] };
+}
+
+const {
+  title,
+  description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  publishedTime,
+  modifiedTime = '2027-01-08',
+  faqs,
+  itemList,
+} = Astro.props;
+
+const siteName = '2027机场推荐|科学上网翻墙';
+const shortSiteName = '2027机场推荐';
+const editorialName = 'N编辑部';
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://nodebench.example.com';
+const canonicalUrl = `${siteUrl}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`;
+
+const isHome = canonicalPath === '/' || canonicalPath === '';
+const rawBaseTitle = isHome
+  ? '2027机场推荐与科学上网翻墙实测总榜 - N编辑部IEPL专线机场深度评测与单GB精算对比'
+  : title.includes(shortSiteName)
+    ? title
+    : `${title} - ${shortSiteName}`;
+
+const titleEnrichSuffix = canonicalPath.startsWith('/client')
+  ? '与全平台订阅配置教程 | N编辑部2027实测库'
+  : canonicalPath.startsWith('/review')
+    ? '：晚高峰测速与单GB精算评测 | N编辑部'
+    : canonicalPath.startsWith('/vs')
+      ? '：专线架构与性价比横评 | N编辑部2027'
+      : canonicalPath.startsWith('/wiki')
+        ? '：协议原理与科学上网避坑指南 | N编辑部'
+        : ' - IEPL专线晚高峰实测与科学上网选型指南 | N编辑部';
+
+const fullTitle = rawBaseTitle.length < 50
+  ? `${rawBaseTitle}${titleEnrichSuffix}`.slice(0, 60)
+  : rawBaseTitle.length > 60
+    ? rawBaseTitle.slice(0, 60)
+    : rawBaseTitle;
+
+const descEnrich = canonicalPath.startsWith('/client')
+  ? `本页围绕「${title}」提供2027年最新官方下载、订阅一键导入、规则分流(Rule)与TUN模式配置步骤及常见断流排障，覆盖Windows、macOS、iOS与Android全平台，助你零基础稳定上手。`
+  : canonicalPath.startsWith('/review')
+    ? `本页由N编辑部针对「${title}」开展2027晚高峰三网实测，详尽核验IEPL/IPLC专线延迟、1x流量倍率真实性、单GB成本精算、ChatGPT/Claude与Netflix原生解锁及有效优惠码。`
+    : canonicalPath.startsWith('/vs')
+      ? `本页深度对比「${title}」，从2027晚高峰可用率、IEPL专线入口、单GB流量成本、流媒体与AI原生解锁能力及客户端兼容性等维度量化拆解，帮你精准选出更适合的方案。`
+      : `本页由N编辑部（2027机场推荐|科学上网翻墙）围绕「${title}」整理实测数据与选型指南，涵盖晚高峰测速基准、IEPL/IPLC专线解析、单GB精算模型与ChatGPT/Netflix解锁核验，助你科学避坑。`;
+
+const combinedDesc = description.length >= 150
+  ? description
+  : `${description.replace(/[。！!?\s]+$/, '')}。${descEnrich}`;
+
+const safeDesc = combinedDesc.length > 160
+  ? `${combinedDesc.slice(0, 157)}...`
+  : combinedDesc;
+
+const schemas: Record<string, unknown>[] = [];
+
+if (ogType === 'article') {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description: safeDesc,
+    datePublished: publishedTime || modifiedTime,
+    dateModified: modifiedTime,
+    author: { '@type': 'Organization', name: editorialName },
+    publisher: { '@type': 'Organization', name: siteName },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+  });
+}
+
+if (faqs && faqs.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  });
+}
+
+if (itemList && itemList.items.length > 0) {
+  schemas.push({
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: itemList.name,
+    numberOfItems: itemList.items.length,
+    itemListElement: itemList.items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      url: item.url.startsWith('http') ? item.url : `${siteUrl}${item.url}`,
+    })),
+  });
+}
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="format-detection" content="telephone=no" />
+<title>{fullTitle}</title>
+<meta name="description" content={safeDesc} />
+<link rel="canonical" href={canonicalUrl} />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={siteName} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={safeDesc} />
+<meta property="og:url" content={canonicalUrl} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={safeDesc} />
+
+{schemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

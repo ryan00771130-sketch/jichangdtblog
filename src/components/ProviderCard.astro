@@ -1,0 +1,72 @@
+---
+// src/components/ProviderCard.astro
+import { getProviderBySlug } from '../data/providers';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const p = getProviderBySlug(slug);
+---
+
+{p && (
+  <div class="my-5 bg-white border border-slate-200 rounded-lg p-4 not-prose">
+    <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-1.5 py-0.5 text-[11px] font-mono font-bold rounded bg-blue-50 text-[#1E40AF] border border-blue-200">
+            {p.tier} 级
+          </span>
+          <a href={`/review/${p.slug}`} class="text-base font-bold text-slate-900 hover:text-[#1E40AF]">
+            {p.name}
+          </a>
+          <span class="text-xs text-slate-500">{p.architecture}</span>
+        </div>
+        <p class="text-xs text-slate-600 mt-1">{p.summary}</p>
+      </div>
+      <div class="text-right tabular-nums">
+        <div class="text-lg font-bold text-[#1E40AF] leading-none">{p.score}</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">综合评分</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 py-3 text-xs tabular-nums">
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded px-2.5 py-1.5">
+        <div class="text-slate-500 text-[11px]">入门月付</div>
+        <div class="font-semibold text-slate-900 mt-0.5">¥{p.monthlyPrice}/月</div>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded px-2.5 py-1.5">
+        <div class="text-slate-500 text-[11px]">每 GB 单价</div>
+        <div class="font-semibold text-slate-900 mt-0.5">¥{p.pricePerGB.toFixed(3)}</div>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded px-2.5 py-1.5">
+        <div class="text-slate-500 text-[11px]">支持协议</div>
+        <div class="font-semibold text-slate-900 mt-0.5 truncate">{p.protocols.join(' / ')}</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+      {p.couponCode ? (
+        <button
+          type="button"
+          data-copy-coupon={p.couponCode}
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-mono rounded bg-emerald-50 text-[#059669] border border-emerald-200 hover:bg-emerald-100 transition-colors"
+        >
+          <span>优惠码: {p.couponCode}</span>
+          <span class="text-[11px] font-sans opacity-80">({p.couponDesc})</span>
+        </button>
+      ) : (
+        <span class="text-xs text-slate-400">{p.couponDesc}</span>
+      )}
+      <div class="flex items-center gap-2">
+        <a href={`/review/${p.slug}`} class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded transition-colors">
+          查看深度评测
+        </a>
+        <a href={`/go/${p.slug}`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="px-3 py-1.5 text-xs font-medium text-white bg-[#1E40AF] hover:bg-blue-900 rounded transition-colors">
+          直达官网 →
+        </a>
+      </div>
+    </div>
+  </div>
+)}

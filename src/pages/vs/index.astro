@@ -1,0 +1,52 @@
+---
+// src/pages/vs/index.astro
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { HOT_VS_PAIRS, getProviderBySlug } from '../../data/providers';
+---
+
+<BaseLayout
+  title="机场 1v1 深度对比大厅：热门品牌核心参数 PK"
+  description="汇总全站热门机场两两 1v1 对比评测，从线路架构、入门月付、单 GB 价格到综合评分逐项 PK。"
+>
+  <Breadcrumb currentTitle="1v1对比大厅" />
+
+  <header class="bg-white border border-slate-200 rounded-lg p-6 mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">热门机场 1v1 深度对比大厅</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      纠结两家机场怎么选？点击下方任意组合，查看结构化逐项参数 PK 与选购结论。
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {HOT_VS_PAIRS.map((item) => {
+      const [slugA, slugB] = item.pair.split('-vs-');
+      const a = getProviderBySlug(slugA);
+      const b = getProviderBySlug(slugB);
+      if (!a || !b) return null;
+      return (
+        <a
+          href={`/vs/${item.pair}`}
+          class="block bg-white border border-slate-200 hover:border-[#1E40AF] rounded-lg p-5 transition-colors group"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-base font-bold text-slate-900 group-hover:text-[#1E40AF]">
+              <span>{a.name}</span>
+              <span class="px-1.5 py-0.5 text-[11px] font-mono bg-slate-100 text-slate-500 rounded">VS</span>
+              <span>{b.name}</span>
+            </div>
+            <span class="text-xs text-[#1E40AF] font-medium shrink-0">查看 PK →</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-100 text-xs text-slate-600 tabular-nums">
+            <div>
+              <span class="text-slate-400">{a.architecture}</span> · ¥{a.monthlyPrice}/月 · <strong class="text-slate-900">{a.score}分</strong>
+            </div>
+            <div>
+              <span class="text-slate-400">{b.architecture}</span> · ¥{b.monthlyPrice}/月 · <strong class="text-slate-900">{b.score}分</strong>
+            </div>
+          </div>
+        </a>
+      );
+    })}
+  </div>
+</BaseLayout>

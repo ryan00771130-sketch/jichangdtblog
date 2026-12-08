@@ -1,0 +1,103 @@
+---
+// src/pages/topic/[tag].astro
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { PROVIDERS, TOPICS, type TopicMeta } from '../../data/providers';
+
+export function getStaticPaths() {
+  return TOPICS.map((topic) => ({
+    params: { tag: topic.tag },
+    props: { topic },
+  }));
+}
+
+interface Props {
+  topic: TopicMeta;
+}
+
+const { topic } = Astro.props;
+const matched = PROVIDERS.filter((p) => p.tags.includes(topic.tag)).sort((a, b) => b.score - a.score);
+const otherTopics = TOPICS.filter((t) => t.tag !== topic.tag);
+---
+
+<BaseLayout
+  title={`${topic.title} (2027 实测榜单)`}
+  description={`${topic.desc}。本专题共筛选出 ${matched.length} 家符合条件的高性价比与专线服务商，附价格与优惠码。`}
+  itemList={{
+    name: topic.title,
+    items: matched.map((p) => ({ name: p.name, url: `/review/${p.slug}` })),
+  }}
+>
+  <Breadcrumb currentTitle={topic.shortTitle} />
+
+  <header class="bg-white border border-slate-200 rounded-lg p-6 mb-6">
+    <div class="text-xs font-medium text-[#1E40AF] mb-1">选型专题 · {topic.category}</div>
+    <h1 class="text-2xl font-bold text-slate-900">{topic.title}</h1>
+    <p class="text-sm text-slate-600 mt-2">
+      {topic.desc}。系统已从全库自动筛选出 <strong class="text-slate-900 tabular-nums">{matched.length}</strong> 家满足条件的机场，按综合评分降序排列。
+    </p>
+  </header>
+
+  <section class="space-y-4 mb-10">
+    {matched.map((p, idx) => (
+      <div class="bg-white border border-slate-200 rounded-lg p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded bg-[#1E40AF] text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+              {idx + 1}
+            </span>
+            <a href={`/review/${p.slug}`} class="text-lg font-bold text-slate-900 hover:text-[#1E40AF]">
+              {p.name}
+            </a>
+            <span class="text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600">{p.architecture}</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1.5">{p.summary}</p>
+          <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11.5px] leading-relaxed">
+            <div class="bg-[#F8FAFC] border border-slate-200 rounded px-2.5 py-2 text-slate-700">
+              <strong class="text-slate-900">适用人群：</strong>{p.bestFor}
+            </div>
+            <div class="bg-[#F8FAFC] border border-slate-200 rounded px-2.5 py-2 text-slate-700">
+              <strong class="text-slate-900">晚高峰表现：</strong>{p.latencyNote}
+            </div>
+          </div>
+          <div class="text-[11.5px] text-[#059669] mt-2">
+            <strong>精算建议：</strong>{p.pricingNote}
+          </div>
+          <div class="flex flex-wrap gap-1.5 mt-2.5">
+            {p.pros.map((pro) => (
+              <span class="px-2 py-0.5 text-[11px] bg-[#F8FAFC] border border-slate-200 text-slate-700 rounded">{pro}</span>
+            ))}
+          </div>
+        </div>
+
+        <div class="flex flex-row md:flex-col items-center md:items-end justify-between gap-2 shrink-0 tabular-nums border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
+          <div class="text-right">
+            <div class="text-lg font-bold text-slate-900">¥{p.monthlyPrice}<span class="text-xs font-normal text-slate-400">/月起</span></div>
+            <div class="text-xs text-[#1E40AF] font-mono font-semibold">综合 {p.score} 分 · ¥{p.pricePerGB.toFixed(3)}/GB</div>
+          </div>
+          <div class="flex items-center gap-2">
+            {p.couponCode && (
+              <button data-copy-coupon={p.couponCode} class="px-2.5 py-1.5 text-xs font-mono rounded bg-emerald-50 text-[#059669] border border-emerald-200">
+                码: {p.couponCode}
+              </button>
+            )}
+            <a href={`/review/${p.slug}`} class="px-3 py-1.5 text-xs font-medium bg-[#1E40AF] text-white rounded hover:bg-blue-900">
+              查看评测
+            </a>
+          </div>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="bg-white border border-slate-200 rounded-lg p-5">
+    <h2 class="text-sm font-bold text-slate-900 mb-3">探索更多选型专题</h2>
+    <div class="flex flex-wrap gap-2">
+      {otherTopics.map((t) => (
+        <a href={`/topic/${t.tag}`} class="px-3 py-1.5 text-xs bg-[#F8FAFC] hover:bg-blue-50 text-slate-700 hover:text-[#1E40AF] border border-slate-200 rounded transition-colors">
+          {t.shortTitle}
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

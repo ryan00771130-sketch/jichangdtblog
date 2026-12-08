@@ -1,0 +1,39 @@
+---
+title: "Fake-IP 与 Redir-Host DNS 分流原理详解：彻底告别解析慢与 DNS 泄漏"
+description: "深入浅出讲解代理客户端中 Fake-IP (198.18.0.0/16) 与 Redir-Host 两种 DNS 工作模式的原理、优缺点与防泄漏最佳实践。"
+category: "协议科普"
+updatedAt: "2027-12-08"
+faqs:
+  - q: "什么是 Fake-IP？为什么有时候 ping 谷歌会返回 198.18.0.x？"
+    a: "198.18.0.0/16 是客户端分配的保留虚拟 IP 段。当浏览器请求域名时，客户端瞬间返回一个假 IP 让连接立刻建立，再在代理隧道里把真实域名交给海外落地节点解析，从而彻底消除本地 DNS 污染并大幅降低首包延迟。"
+  - q: "Fake-IP 和 Redir-Host 日常应该选哪一个？"
+    a: "95% 的日常用户首选 Fake-IP：网页打开更快、几乎零 DNS 泄漏；只有在需要运行特定局域网软件、BT 下载或部分对真实 IP 有强校验的网银/内网客户端时，才需要切回 Redir-Host 或将对应域名加入 fake-ip-filter。"
+  - q: "为什么开启代理后，某些国内网站会解析到海外 CDN 导致变慢？"
+    a: "这是典型的 DNS 分流不当（国内域名被送去海外 DNS 解析）。确保配置文件的 nameserver-policy 已将 geosite:cn 指向国内 DoH/UDP DNS（如 223.5.5.5、119.29.29.29）。"
+  - q: "如何检测自己是否存在 DNS 泄漏？"
+    a: "开启规则模式后访问 ipleak.net 或 browserleaks.com/dns，观察检测出的 DNS 服务器列表：海外请求应当只出现代理节点所在地区的 DNS，不应暴露本地宽带运营商 DNS。"
+  - q: "Fake-IP 模式下关闭代理后网页打不开怎么办？"
+    a: "这是因为浏览器还缓存着刚才的 198.18.x.x 假 IP。刷新页面或等待 10 秒 DNS 缓存过期即可自动恢复，也可在终端执行 ipconfig /flushdns 立即清理。"
+---
+import ProviderCard from '../../components/ProviderCard.astro';
+
+很多用户只知道切换节点，却不知道 **DNS 解析模式** 才是影响“网页点击后第一秒响应速度”和“国内网站会不会变慢”的幕后推手。
+
+## 一、Fake-IP vs Redir-Host 核心差异
+
+| 对比维度 | Fake-IP 模式（推荐默认） | Redir-Host 模式 |
+| :--- | :--- | :--- |
+| **工作流程** | 秒回 `198.18.0.x` 假 IP → 远端直接解析域名 | 本地先向 DNS 服务器查询真实 IP → 再按 IP/域名分流 |
+| **首包打开速度** | **极快（减少一次本地 DNS 往返）** | 稍慢 |
+| **防 DNS 污染能力** | **极强（彻底规避本地污染）** | 依赖配置 DoH/DoT 加密 DNS |
+| **特殊软件兼容性** | 极少数依赖真实 IP 的内网/游戏需加白名单 | 极佳 |
+
+## 二、标准防泄漏 DNS 配置原则
+
+1. **国内域名走国内加密 DNS**：`https://dns.alidns.com/dns-query`（阿里）或 `https://doh.pub/dns-query`（腾讯）。
+2. **海外域名走代理隧道远端解析**：避免本地宽带窥探或污染海外域名解析结果。
+3. **搭配成熟规则集的专线机场**：本库主流专线（如神行加速、大佬云、梯子云）下发的 Clash 订阅均已内置优化好的 Fake-IP 与国内直连 DNS 策略，开箱即用。
+
+<ProviderCard slug="dalaoyun" />
+
+<ProviderCard slug="tiziyun" />

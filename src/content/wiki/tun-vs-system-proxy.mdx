@@ -1,0 +1,39 @@
+---
+title: "TUN 虚拟网卡模式与系统代理有什么区别？开发者与游戏玩家必读"
+description: "深度解析 HTTP/SOCKS5 系统代理与底层 TUN 虚拟网卡的工作层级差异，解释为什么终端命令行、Cursor IDE、Docker 与游戏必须开启 TUN 模式。"
+category: "协议科普"
+updatedAt: "2027-12-08"
+faqs:
+  - q: "日常只用 Chrome 浏览器上网，需要开 TUN 模式吗？"
+    a: "不需要。仅浏览网页时开启普通「系统代理」即可，资源占用更低且无需管理员权限。"
+  - q: "为什么开了系统代理，PowerShell 里的 git clone 和 curl 还是超时？"
+    a: "因为大多数命令行工具（Git、npm、pip、curl、Docker）以及 UWP/桌面软件默认不读取操作系统的 HTTP 系统代理设置。开启 TUN 模式后，流量在网卡层被强制接管，所有终端命令自动生效。"
+  - q: "开启 TUN 模式后，局域网打印机或 NAS 连不上了怎么办？"
+    a: "确保客户端 TUN 配置中勾选了「自动排除私有局域网 IP（192.168.x.x / 10.x.x.x / 172.16.x.x）」，或在规则最前面添加局域网直连规则。"
+  - q: "系统代理和 TUN 模式可以同时打开吗？"
+    a: "不建议同时开启，容易造成重复代理或端口冲突。开启 TUN 模式后，请直接关闭「系统代理」开关。"
+  - q: "开启 TUN 模式会显著增加电脑耗电吗？"
+    a: "现代 Mihomo 和 sing-box 内核采用 System / gVisor 高效协议栈，日常办公开启 TUN 的额外 CPU 占用通常低于 1%–2%，几乎无体感差异。"
+---
+import ProviderCard from '../../components/ProviderCard.astro';
+
+在 Clash Verge Rev、FlClash 和 v2rayN 的设置界面中，你总能看到 **「系统代理（System Proxy）」** 和 **「TUN 模式（虚拟网卡）」** 两个开关。理解它们的区别，就能解决 90% 的“浏览器能上外网，但软件/终端连不上”的疑难杂症。
+
+## 一、工作层级与能力全景对比
+
+| 对比维度 | 系统代理 (System Proxy) | TUN 虚拟网卡模式 |
+| :--- | :--- | :--- |
+| **工作层级** | 应用层（修改系统 HTTP/SOCKS5 代理变量） | 网络层 / 传输层（创建虚拟网卡接管 IP 包） |
+| **浏览器支持** | 完美支持（Chrome/Edge/Safari） | 完美支持 |
+| **终端 / Git / Cursor / Docker** | 默认不走（需手动配 `HTTP_PROXY`） | **原生全自动接管，零配置** |
+| **UDP 流量 / 联机游戏 / 语音** | 不支持 | **完整支持 UDP 转发** |
+| **系统权限要求** | 普通用户权限即可 | 需管理员权限或安装 Service Mode |
+
+## 二、最佳实践建议
+
+1. **普通办公与刷视频**：开「系统代理」+「规则模式」即可。
+2. **程序员、AI 开发者与游戏玩家**：关闭系统代理，安装服务模式后直接开启 **TUN 模式**，搭配低延迟 IEPL 专线实现全系统丝滑分流。
+
+<ProviderCard slug="shenxing-jiasu" />
+
+<ProviderCard slug="dalaoyun" />

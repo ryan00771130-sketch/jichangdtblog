@@ -1,0 +1,35 @@
+---
+title: "路由器透明代理（OpenWrt / 旁路由）与局域网共享排障指南"
+description: "解决 OpenClash、PassWall、HomeProxy 路由器透明代理下国内不通、PS5/Switch/Apple TV 无法联网及局域网共享代理配置难题。"
+category: "故障排查"
+updatedAt: "2027-12-08"
+faqs:
+  - q: "家里想让 Apple TV、PS5 和智能电视直接看 Netflix，最省心的方案是什么？"
+    a: "有两种方案：1）入门最简单：在电脑上开启 Clash Verge Rev 的「允许局域网连接（Allow LAN）」，在电视 Wi-Fi 设置里手动填电脑的局域网 IP 和 7897 端口；2）终极体验：部署一台 OpenWrt 软路由或旁路由运行 OpenClash / HomeProxy。"
+  - q: "旁路由开启透明代理后，手机连 Wi-Fi 微信正常但网页打不开怎么排查？"
+    a: "90% 是因为主路由 DHCP 下发的网关/DNS 与旁路由冲突，或旁路由防火墙未开启「IP 动态伪装（Masquerade）」。请检查旁路由 LAN 口网关指向主路由、关闭旁路由 DHCP，并勾选防火墙动态伪装。"
+  - q: "路由器跑 VLESS 或 Trojan 速度不如电脑端快是什么原因？"
+    a: "普通家用硬路由 CPU 性能较弱，处理 TLS/QUIC 加密时容易吃满单核。建议软路由优先选 N100/J4125 等 x86 硬件，或选择协议开销更低的 Shadowsocks / VLESS 专线节点。"
+  - q: "路由器全局透明代理适合买限制设备数的机场吗？"
+    a: "虽然路由器出口对外通常只算 1 个客户端，但为了全家手机、平板出门在外也能独立使用，强烈建议直接选择不限制设备数的专线机场（如本库全部 15 家服务商）。"
+  - q: "PS5 / Switch 联机游戏需要 NAT Type A/B，透明代理怎么配？"
+    a: "必须确保所选机场节点支持 UDP 转发，并在 OpenClash / HomeProxy 中开启「UDP 流量转发」及「FullCone NAT」支持。"
+---
+import ProviderCard from '../../components/ProviderCard.astro';
+
+当家里有 Apple TV、PS5、Nintendo Switch 或多台办公设备时，在路由器层部署透明代理或通过电脑局域网共享代理，可以让全屋设备零配置畅享海外网络。
+
+## 一、零成本局域网共享方案（适合新手）
+
+无需购买额外硬件，利用现有电脑即可让同 Wi-Fi 下的电视/主机联网：
+1. 在电脑端 **Clash Verge Rev** 设置中开启 **允许局域网连接（Allow LAN）**，记下代理端口（默认 `7897`）与电脑局域网 IP（如 `192.168.1.100`）。
+2. 在手机/电视/游戏机的 Wi-Fi 高级设置中，将 HTTP 代理改为手动，服务器填 `192.168.1.100`，端口填 `7897` 即可立即生效。
+
+## 二、OpenWrt 软路由高频排障要点
+
+1. **内存占用与崩溃**：内存 ≤ 256MB 的设备建议使用基于 **sing-box** 的 HomeProxy 或在 OpenClash 中关闭冗余的 GeoSite 大库，改用二进制 `.mrs` / `.srs` 规则集。
+2. **协议与架构选择**：软路由长期 7×24 小时在线，建议搭配高稳 **全 IPLC / IEPL 专线** 与 **不限设备数 + 大流量档位** 的机场。
+
+<ProviderCard slug="shanyue" />
+
+<ProviderCard slug="feiv" />

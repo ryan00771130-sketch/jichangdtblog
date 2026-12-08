@@ -1,0 +1,80 @@
+---
+// src/pages/client/[...slug].astro
+import { getCollection } from 'astro:content';
+import WikiLayout from '../../layouts/WikiLayout.astro';
+import ProviderCard from '../../components/ProviderCard.astro';
+import { CLIENTS, type ClientMeta } from '../../data/providers';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('clients');
+  return CLIENTS.map((client) => {
+    const entry = entries.find((e) => e.slug === client.slug || e.data.clientSlug === client.slug);
+    return {
+      params: { slug: client.slug },
+      props: { client, entry },
+    };
+  });
+}
+
+interface Props {
+  client: ClientMeta;
+  entry?: Awaited<ReturnType<typeof getCollection<'clients'>>>[number];
+}
+
+const { client, entry } = Astro.props;
+const rendered = entry ? await entry.render() : null;
+const Content = rendered?.Content;
+const headings = rendered?.headings || [
+  { depth: 2, slug: 'download', text: '一、下载与安装' },
+  { depth: 2, slug: 'import', text: '二、导入机场订阅链接' },
+  { depth: 2, slug: 'recommend', text: '三、高兼容推荐机场' },
+];
+---
+
+<WikiLayout
+  title={entry ? entry.data.title : `${client.name} 下载安装与订阅配置教程 (${client.platforms})`}
+  description={entry ? entry.data.description : `${client.desc}。完整演示 ${client.name} 在 ${client.platforms} 平台的安装、订阅导入与分流规则开启步骤。`}
+  updatedAt={entry?.data.updatedAt || '2027-12-08'}
+  headings={headings}
+  faqs={entry?.data.faqs}
+>
+  {Content ? (
+    <>
+      <div class="not-prose mb-6 bg-[#F8FAFC] border border-slate-200 rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-slate-900">{client.name} · 官方正版下载地址</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">适用平台：{client.platforms} · {client.downloadLabel}</div>
+        </div>
+        <a
+          href={client.downloadUrl}
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          class="px-3.5 py-2 text-xs font-semibold bg-[#059669] hover:bg-emerald-700 text-white rounded-md transition-colors shrink-0"
+        >
+          前往官方下载 ↗
+        </a>
+      </div>
+      <Content />
+    </>
+  ) : (
+    <>
+      <h2 id="download">一、下载与安装</h2>
+      <p>
+        <strong>{client.name}</strong>（{client.badge}）适用于 <code>{client.platforms}</code> 平台：{client.desc}。请前往官方商店或 GitHub Releases 下载与当前系统架构匹配的最新稳定版。
+      </p>
+
+      <h2 id="import">二、导入机场订阅链接</h2>
+      <ol>
+        <li>登录你已购买的机场后台，复制对应内核的<strong>通用订阅链接</strong>（支持 VLESS / Trojan / Shadowsocks）。</li>
+        <li>打开 <strong>{client.name}</strong>，进入「配置 / 订阅管理」页面，粘贴订阅地址并点击更新。</li>
+        <li>更新成功后，在节点列表中选择低延迟的香港、日本或新加坡 IEPL 专线节点。</li>
+        <li>将路由模式切换为 <strong>规则模式（Rule）</strong>，确保国内网站直连、海外服务走专线代理。</li>
+      </ol>
+
+      <h2 id="recommend">三、高兼容推荐机场</h2>
+      <p>以下两款 IEPL 专线服务商均原生支持 {client.name} 通用订阅且不限在线设备数：</p>
+      <ProviderCard slug="shenxing-jiasu" />
+      <ProviderCard slug="dalaoyun" />
+    </>
+  )}
+</WikiLayout>

@@ -1,0 +1,73 @@
+---
+// src/pages/about.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { TOTAL_PROVIDERS, TOTAL_PLANS } from '../data/providers';
+---
+
+<BaseLayout
+  title="关于 N编辑部：实测标准、评分体系与免责声明"
+  description="了解 2027机场推荐|科学上网翻墙（N编辑部）的晚高峰测速环境、单GB精算模型、1x倍率验真流程与客观独立评测原则。"
+  ogType="article"
+>
+  <Breadcrumb currentTitle="关于 N编辑部" />
+
+  <article class="bg-white border border-slate-200 rounded-lg p-6 sm:p-8 space-y-6">
+    <header class="pb-5 border-b border-slate-200">
+      <div class="text-xs font-semibold text-[#1E40AF] uppercase tracking-wider mb-1">E-E-A-T · 评测方法论</div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">关于 N编辑部与量化评测体系</h1>
+      <p class="text-sm text-slate-600 mt-2 tabular-nums">
+        2027机场推荐|科学上网翻墙 由 N编辑部独立维护，目前持续追踪 {TOTAL_PROVIDERS} 家主流专线服务商与 {TOTAL_PLANS} 档真实套餐数据。
+      </p>
+    </header>
+
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded-lg p-4">
+        <div class="font-bold text-slate-900 text-sm mb-1.5">1. 晚高峰真实压测</div>
+        <p class="text-slate-600 leading-relaxed">
+          所有评分均基于工作日 20:00–23:00 晚高峰时段，在电信 1000M / 联通 500M 宽带环境下实测单线程速率、TCP 延迟抖动与丢包率，拒绝凌晨闲时跑分注水。
+        </p>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded-lg p-4">
+        <div class="font-bold text-slate-900 text-sm mb-1.5">2. 透明精算与倍率验真</div>
+        <p class="text-slate-600 leading-relaxed">
+          逐项核验每家服务商的月付、季付、年付特惠与不限时包价格，实测下载文件比对后台扣费，重点标注全节点 1x 倍率与隐藏重置成本。
+        </p>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded-lg p-4">
+        <div class="font-bold text-slate-900 text-sm mb-1.5">3. AI 与流媒体纯净度测试</div>
+        <p class="text-slate-600 leading-relaxed">
+          定期抽检各服务商主力美/日/新/港落地对 ChatGPT、Claude、Gemini、Netflix 非自制剧及 Disney+ 的原生解锁与抗风控能力。
+        </p>
+      </div>
+    </section>
+
+    <section class="prose prose-slate max-w-none text-sm">
+      <h2>评分权重构成（百分制）</h2>
+      <ul>
+        <li><strong>晚高峰稳定性与线路架构（35%）</strong>：优先考察 IEPL / IPLC 专线与多线 BGP 调度在晚高峰的丢包率与抖动。</li>
+        <li><strong>真实性价比与套餐灵活性（25%）</strong>：综合评估单 GB 成本、低价年付保活门槛、永久不限时包与优惠码力度。</li>
+        <li><strong>流媒体与 AI 工具解锁（20%）</strong>：考察 ChatGPT / Claude / Gemini 零降智表现与 4K 流媒体全解锁。</li>
+        <li><strong>客户端生态与设备政策（20%）</strong>：考察是否不限同时在线设备数、是否支持 VLESS/Trojan 新协议及通用订阅兼容度。</li>
+      </ul>
+
+      <h2>利益披露与合规声明</h2>
+      <p>
+        本站部分站外链接（通过 <code>/go/[slug]</code> 302 跳转）包含推广返佣参数，这有助于维持测试服务器与带宽开销，但不会影响你购买时的价格（反而可通过本站专属优惠码享受 6 折–8 折立减），更不会左右 N编辑部的客观实测排序。本站所有技术文档仅供网络架构研究与合规跨境办公参考。
+      </p>
+    </section>
+
+    <section class="pt-6 border-t border-slate-200">
+      <h2 class="text-sm font-bold text-slate-900 mb-3">快速进入核心评测频道</h2>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <a href="/providers" class="px-3 py-1.5 rounded bg-[#F8FAFC] hover:bg-blue-50 text-slate-700 hover:text-[#1E40AF] border border-slate-200">全库 15 家服务商档案</a>
+        <a href="/ranks" class="px-3 py-1.5 rounded bg-[#F8FAFC] hover:bg-blue-50 text-slate-700 hover:text-[#1E40AF] border border-slate-200">6 维细分排行榜</a>
+        <a href="/coupons" class="px-3 py-1.5 rounded bg-[#F8FAFC] hover:bg-blue-50 text-slate-700 hover:text-[#1E40AF] border border-slate-200">全站优惠码大全</a>
+        <a href="/vs" class="px-3 py-1.5 rounded bg-[#F8FAFC] hover:bg-blue-50 text-slate-700 hover:text-[#1E40AF] border border-slate-200">热门 1v1 对比大厅</a>
+        <a href="/topic/iepl" class="px-3 py-1.5 rounded bg-[#F8FAFC] hover:bg-blue-50 text-slate-700 hover:text-[#1E40AF] border border-slate-200">IEPL 专线榜单</a>
+        <a href="/wiki/how-to-choose" class="px-3 py-1.5 rounded bg-[#F8FAFC] hover:bg-blue-50 text-slate-700 hover:text-[#1E40AF] border border-slate-200">2027 选型避坑指南</a>
+        <a href="/client/clash-verge-rev" class="px-3 py-1.5 rounded bg-[#F8FAFC] hover:bg-blue-50 text-slate-700 hover:text-[#1E40AF] border border-slate-200">Clash Verge Rev 教程</a>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

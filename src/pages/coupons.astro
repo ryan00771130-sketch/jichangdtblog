@@ -1,0 +1,58 @@
+---
+// src/pages/coupons.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { PROVIDERS } from '../data/providers';
+
+const withCoupons = PROVIDERS.filter((p) => Boolean(p.couponCode)).sort((a, b) => b.score - a.score);
+---
+
+<BaseLayout
+  title="2027 机场优惠码大全：实测可用折扣码一键复制"
+  description={`汇总全库 ${withCoupons.length} 家主流机场最新可用专属优惠码，涵盖首单 85 折、季付/年付 8 折等活动，支持一键复制。`}
+>
+  <Breadcrumb currentTitle="优惠码大全" />
+
+  <header class="bg-white border border-slate-200 rounded-lg p-6 mb-6">
+    <div class="flex items-center gap-2 mb-1">
+      <span class="w-2 h-2 rounded-full bg-[#059669]"></span>
+      <span class="text-xs font-medium text-[#059669] tabular-nums">共收录 {withCoupons.length} 枚实测有效优惠码</span>
+    </div>
+    <h1 class="text-2xl font-bold text-slate-900">全站机场专属优惠码大全</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      点击任意绿色优惠码按钮即可一键复制，在服务商结账页面粘贴使用。
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {withCoupons.map((p) => (
+      <div class="bg-white border border-slate-200 rounded-lg p-4 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <a href={`/review/${p.slug}`} class="text-base font-bold text-slate-900 hover:text-[#1E40AF] truncate">
+              {p.name}
+            </a>
+            <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">{p.architecture}</span>
+          </div>
+          <div class="text-xs text-[#059669] font-medium mt-1">{p.couponDesc}</div>
+          <div class="text-[11px] text-slate-500 mt-1 tabular-nums">
+            入门月付 ¥{p.monthlyPrice} · 综合评分 {p.score}
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end gap-2 shrink-0">
+          <button
+            type="button"
+            data-copy-coupon={p.couponCode}
+            class="px-3 py-1.5 text-xs font-mono font-bold bg-[#059669] hover:bg-emerald-700 text-white rounded transition-colors"
+          >
+            复制: {p.couponCode}
+          </button>
+          <a href={`/go/${p.slug}`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-xs text-[#1E40AF] hover:underline">
+            前往官网使用 →
+          </a>
+        </div>
+      </div>
+    ))}
+  </div>
+</BaseLayout>

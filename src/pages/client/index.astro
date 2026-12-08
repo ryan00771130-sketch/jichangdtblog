@@ -1,0 +1,55 @@
+---
+// src/pages/client/index.astro
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { CLIENTS } from '../../data/providers';
+---
+
+<BaseLayout
+  title="全平台代理客户端下载与配置指南 (2027)"
+  description="Clash Verge Rev、Shadowrocket 小火箭、Stash、FlClash、v2rayN 与 sing-box 六大主流客户端下载与订阅导入图文教程。"
+>
+  <Breadcrumb currentTitle="客户端指南" />
+
+  <header class="bg-white border border-slate-200 rounded-lg p-6 mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">全平台客户端下载与配置指南</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      精选 6 款当前最活跃、支持 Mihomo / Xray / sing-box 新一代内核的跨平台代理客户端。
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {CLIENTS.map((c) => (
+      <div class="bg-white border border-slate-200 hover:border-[#1E40AF] rounded-lg p-5 flex flex-col justify-between transition-colors">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="w-9 h-9 rounded bg-slate-100 border border-slate-200 text-slate-800 font-mono text-xs font-bold flex items-center justify-center">
+              {c.name.slice(0, 2).toUpperCase()}
+            </div>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-blue-50 text-[#1E40AF] font-medium">
+              {c.badge}
+            </span>
+          </div>
+          <a href={`/client/${c.slug}`} class="text-base font-bold text-slate-900 hover:text-[#1E40AF] block">
+            {c.name}
+          </a>
+          <div class="text-xs text-slate-500 mt-0.5">{c.platforms}</div>
+          <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">{c.desc}</p>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+          <a href={`/client/${c.slug}`} class="font-medium text-[#1E40AF] hover:underline">
+            配置教程 →
+          </a>
+          <a
+            href={c.downloadUrl}
+            target="_blank"
+            rel="nofollow noopener noreferrer"
+            class="px-2.5 py-1 rounded bg-[#059669] hover:bg-emerald-700 text-white font-medium transition-colors"
+          >
+            官方下载 ↗
+          </a>
+        </div>
+      </div>
+    ))}
+  </div>
+</BaseLayout>

@@ -1,0 +1,107 @@
+---
+// src/components/Breadcrumb.astro
+import { PROVIDERS, TOPICS, CLIENTS } from '../data/providers';
+
+export interface BreadcrumbItem {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  items?: BreadcrumbItem[];
+  currentTitle?: string;
+}
+
+const { items, currentTitle } = Astro.props;
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://nodebench.example.com';
+
+const SEGMENT_LABELS: Record<string, string> = {
+  providers: '全库档案',
+  ranks: '6维榜单',
+  vs: '1v1对比',
+  topic: '选型专题',
+  review: '品牌评测',
+  client: '客户端指南',
+  wiki: '排障百科',
+  coupons: '优惠码大全',
+};
+
+function resolveLabel(segment: string, prevSegment?: string): string {
+  if (SEGMENT_LABELS[segment]) return SEGMENT_LABELS[segment];
+  if (prevSegment === 'review') {
+    const p = PROVIDERS.find((x) => x.slug === segment);
+    if (p) return `${p.name}评测`;
+  }
+  if (prevSegment === 'topic') {
+    const t = TOPICS.find((x) => x.tag === segment);
+    if (t) return t.shortTitle;
+  }
+  if (prevSegment === 'client') {
+    const c = CLIENTS.find((x) => x.slug === segment);
+    if (c) return c.name;
+  }
+  if (prevSegment === 'vs' && segment.includes('-vs-')) {
+    const [a, b] = segment.split('-vs-');
+    const pa = PROVIDERS.find((x) => x.slug === a)?.name || a;
+    const pb = PROVIDERS.find((x) => x.slug === b)?.name || b;
+    return `${pa} vs ${pb}`;
+  }
+  return decodeURIComponent(segment);
+}
+
+let crumbs: BreadcrumbItem[] = items || [];
+
+const SEGMENT_HREF_OVERRIDES: Record<string, string> = {
+  '/review': '/providers',
+  '/topic': '/ranks',
+};
+
+if (!items) {
+  const segments = Astro.url.pathname.split('/').filter(Boolean);
+  crumbs = [{ label: '首页', href: '/' }];
+  let accPath = '';
+  segments.forEach((seg, idx) => {
+    accPath += `/${seg}`;
+    const isLast = idx === segments.length - 1;
+    crumbs.push({
+      label: isLast && currentTitle ? currentTitle : resolveLabel(seg, segments[idx - 1]),
+      href: !isLast && SEGMENT_HREF_OVERRIDES[accPath] ? SEGMENT_HREF_OVERRIDES[accPath] : accPath,
+    });
+  });
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((c, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: c.label,
+    item: `${siteUrl}${c.href}`,
+  })),
+};
+---
+
+<nav aria-label="面包屑导航" class="text-xs text-slate-500 mb-4">
+  <ol class="flex flex-wrap items-center gap-1.5">
+    {crumbs.map((crumb, idx) => {
+      const isLast = idx === crumbs.length - 1;
+      return (
+        <li class="flex items-center gap-1.5">
+          {idx > 0 && <span class="text-slate-300 select-none">/</span>}
+          {isLast ? (
+            <span class="text-slate-900 font-medium" aria-current="page">
+              {crumb.label}
+            </span>
+          ) : (
+            <a href={crumb.href} class="hover:text-[#1E40AF] transition-colors">
+              {crumb.label}
+            </a>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

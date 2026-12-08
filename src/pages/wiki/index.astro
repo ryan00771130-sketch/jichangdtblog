@@ -1,0 +1,42 @@
+---
+// src/pages/wiki/index.astro
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { DOCS_SIDEBAR_GROUPS } from '../../data/providers';
+
+const wikiGroups = DOCS_SIDEBAR_GROUPS.filter((g) => !g.id.includes('clients'));
+---
+
+<BaseLayout
+  title="排障百科与选型知识库：协议科普、精算模型与故障排查"
+  description="系统化的机场选型精算、IEPL/IPLC/Trojan/Hysteria2 协议科普，以及订阅更新失败、DNS 泄漏与 ChatGPT 解锁故障排查指南。"
+>
+  <Breadcrumb currentTitle="排障百科" />
+
+  <header class="bg-white border border-slate-200 rounded-lg p-6 mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">排障百科与选型知识库</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      覆盖选型精算、底层协议科普与高频网络故障排查，所有文档均配备左侧目录树与实时参数卡片。
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    {wikiGroups.map((group) => (
+      <section class="bg-white border border-slate-200 rounded-lg p-5">
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+          <h2 class="text-sm font-bold text-slate-900">{group.title}</h2>
+          <span class="text-xs font-mono text-slate-400 tabular-nums">{group.items.length} 篇</span>
+        </div>
+        <ul class="space-y-2.5 text-xs">
+          {group.items.map((item) => (
+            <li>
+              <a href={item.href} class="block text-slate-700 hover:text-[#1E40AF] leading-relaxed transition-colors">
+                • {item.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

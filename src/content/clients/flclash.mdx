@@ -1,0 +1,94 @@
+---
+title: "FlClash 全平台 (Win/Mac/Android) 安装与多端统一配置指南"
+description: "基于 Flutter + Mihomo 内核的 FlClash 客户端深度教程：跨平台安装、订阅导入、WebDAV 多端云同步、Android 电池优化与规则分流实战。"
+clientSlug: "flclash"
+platforms: "Win / Mac / Android"
+updatedAt: "2027-12-08"
+faqs:
+  - q: "FlClash 和 Clash Verge Rev 相比最大的优势是什么？"
+    a: "FlClash 采用 Flutter 框架开发，一套代码同时覆盖 Windows、macOS、Linux 与 Android 四大平台，界面交互高度统一，且内置 WebDAV 同步功能，非常适合电脑与安卓手机双持的用户。"
+  - q: "FlClash 在 Android 手机上后台容易被杀掉怎么解决？"
+    a: "请在手机系统设置中将 FlClash 的电池优化设为「无限制（不优化）」，在多任务后台界面给 FlClash 加上「锁定」，并开启应用内设置中的「常驻通知栏」选项。"
+  - q: "FlClash 支持哪些代理协议？"
+    a: "FlClash 底层集成最新 Mihomo (Clash.Meta) 核心，完整支持 VLESS (Reality)、Trojan、Shadowsocks、Hysteria2、TUIC 与 WireGuard 等所有主流现代协议。"
+  - q: "如何通过 WebDAV 实现电脑与安卓手机的配置自动同步？"
+    a: "在 FlClash「备份与恢复」中填入坚果云等 WebDAV 服务器地址、账号与应用密码，先在电脑端点击备份，再在手机端登录同一 WebDAV 账号点击恢复，即可秒同步所有订阅与自定义规则。"
+  - q: "FlClash 开启代理后国内银行 App 或微信图片加载慢怎么办？"
+    a: "确保运行模式处于「规则模式（Rule）」而非全局模式；在 Android 端还可以在「访问控制（分应用代理）」中采用黑名单模式，将国内银行、支付宝、微信等 App 直接排除在代理之外。"
+---
+import ProviderCard from '../../components/ProviderCard.astro';
+
+如果你同时使用 Windows/Mac 电脑和 Android 手机，一定经历过“电脑用一套软件、手机用另一套软件，每次换订阅或调规则都要两头折腾”的烦恼。**FlClash** 正是为解决多端割裂而生的现代化开源客户端——它采用 **Flutter** 构建流畅的 Material You 界面，底层直接驱动 **Mihomo（Clash.Meta）** 内核，真正实现了桌面端与移动端的体验大一统。
+
+---
+
+## 一、FlClash 核心特性与适用人群
+
+在 2027 年的跨平台代理工具矩阵中，FlClash 凭借以下四个特性迅速跻身第一梯队：
+
+1. **全平台界面统一**：无论是 4K 显示器的 Windows 桌面，还是 120Hz 高刷的 Android 旗舰手机，FlClash 的仪表盘、节点卡片、实时流量图与规则页布局逻辑完全一致，零学习成本。
+2. **原生 WebDAV 云端同步**：内置备份与恢复机制，只需绑定免费的坚果云 WebDAV，即可把你收藏的多个机场订阅、自定义分流规则与覆写脚本一键同步到所有设备。
+3. **Android 端精细化分应用代理**：针对移动端痛点提供白名单/黑名单分应用代理（Access Control），可精准指定只让浏览器、Telegram、X 与 AI 工具走代理，彻底杜绝国内 App 误走流量。
+4. **轻量高帧率动画与实时日志**：内置连接监控（Connections）与请求日志，排查哪个域名走了直连、哪个走了代理一目了然。
+
+---
+
+## 二、Windows / macOS / Android 下载与安装
+
+同样建议直接从 GitHub 官方仓库 `chen08209/FlClash` Releases 页面获取安装包：
+
+- **Android 手机**：绝大多数近五年的安卓机型下载 `FlClash-x.x.x-android-arm64-v8a.apk`；老旧 32 位机型选择 `armeabi-v7a.apk`。安装时若系统提示“未知来源风险”，选择继续安装即可。
+- **Windows 电脑**：下载 `FlClash-x.x.x-windows-amd64-setup.exe` 并按向导完成安装。
+- **macOS 电脑**：M 系列芯片选 `macos-arm64.dmg`，Intel 芯片选 `macos-amd64.dmg`。
+
+---
+
+## 三、订阅导入与首次联网配置
+
+### 1. 导入通用订阅链接
+1. 打开 FlClash，点击左侧（移动端为底部）的 **配置（Profiles）**。
+2. 点击右下角的 **+** 号按钮，选择 **URL 导入**。
+3. 粘贴机场后台复制的 Clash 订阅链接，点击确定等待拉取完成。
+4. 点击刚刚导入的配置文件将其设为当前激活项，建议顺手开启「自动更新（如每 24 小时）」，确保机场新增或更换 IEPL 入口时自动同步。
+
+### 2. 开启代理与节点测速
+1. 切换到 **仪表盘（Dashboard）**，点击右下角的 **启动（播放图标）** 按钮。
+2. 桌面端默认开启系统代理；Android 端首次启动会弹出系统 VPN 授权请求，点击「确定」允许创建本地 VPN 通道。
+3. 进入 **代理（Proxies）** 页面，确认模式为 **规则（Rule）**，点击右上角测速图标，选择延迟最低的香港、日本或新加坡专线节点。
+
+---
+
+## 四、Android 端专项调优：分应用代理与后台保活
+
+Android 系统的省电机制（如澎湃 OS、ColorOS、OriginOS、OneUI）往往会在锁屏后自动冻结后台进程，导致代理断流。按以下三步配置可实现 24 小时稳健运行：
+
+1. **配置分应用代理（强烈推荐）**：
+   - 进入 FlClash **设置 -> 网络 -> 访问控制（Access Control）**。
+   - 开启访问控制并选择 **黑名单模式（排除所选应用）**。
+   - 勾选国内高频直连 App（微信、支付宝、淘宝、京东、抖音、各大银行 App、高德地图）。这样既能保证国内 App 极速直连，又能大幅降低手机耗电。
+2. **关闭电池优化**：
+   - 长按桌面 FlClash 图标 -> 应用信息 -> 省电策略 -> 选择 **无限制**。
+3. **开启常驻通知与后台锁定**：
+   - 在手机多任务界面下拉或长按 FlClash 卡片点击「锁定」，避免一键清理内存时误杀内核进程。
+
+---
+
+## 五、桌面端 TUN 模式与 WebDAV 多端同步
+
+- **桌面端 TUN 模式**：在 Windows / macOS 的 FlClash 设置中开启「虚拟网卡（TUN）」即可接管命令行终端与所有桌面软件流量。Windows 端首次开启可能需要以管理员身份运行一次 FlClash 以注册服务。
+- **WebDAV 同步流程**：
+  1. 注册坚果云网页版 -> 安全选项 -> 第三方应用管理 -> 添加应用密码，获取 WebDAV 地址（`https://dav.jianguoyun.com/dav/`）。
+  2. 在 FlClash「设置 -> 备份与恢复 -> WebDAV」填入地址、邮箱与刚生成的应用密码。
+  3. 点击「备份」上传配置；在其他设备上填入相同信息点击「恢复」，即可秒级同步全部机场订阅。
+
+---
+
+## 六、FlClash 高性价比适配专线推荐
+
+FlClash 全平台统一的特性，最适合搭配**不限制同时在线设备数**的 IEPL 专线机场，一套订阅同时跑在电脑与安卓手机上毫无压力：
+
+<ProviderCard slug="shenxing-jiasu" />
+
+若你同时需要大量一次性不限时流量包作为多端备用订阅，云界线与环球梯也非常契合：
+
+<ProviderCard slug="yunjiexian" />

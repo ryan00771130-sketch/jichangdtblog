@@ -1,0 +1,63 @@
+---
+title: "sing-box (SFA / SFI / SFM) 2027 全平台新一代内核配置与订阅指南"
+description: "通用高性能代理平台 sing-box (Android SFA / iOS SFI / macOS SFM) 深度教程：核心优势、JSON 配置文件结构、订阅转换与全平台实战。"
+clientSlug: "sing-box"
+platforms: "全平台 (Win/Mac/iOS/Android/Linux)"
+updatedAt: "2027-12-08"
+faqs:
+  - q: "sing-box 和 Mihomo (Clash.Meta) 相比有什么技术优势？"
+    a: "sing-box 采用 Go 语言从零设计的现代化统一架构，内存占用更低、并发吞吐更高，且对 Hysteria2、VLESS Reality、TUIC、ShadowTLS、NaiveProxy 等前沿抗封锁协议的跟进速度极快，同时官方直接提供 iOS (SFI)、Android (SFA) 与 macOS (SFM) 原生客户端。"
+  - q: "iOS 端 SFI (sing-box for Apple) 是免费的吗？"
+    a: "是的！sing-box 官方在非大陆区 App Store 上架的原生客户端完全免费开源，无广告、无内购，是预算有限的 iOS 用户替代小火箭的绝佳免费方案。"
+  - q: "为什么把机场的 Clash 订阅链接直接粘贴到 sing-box 会报错？"
+    a: "sing-box 原生只识别专用的 JSON 格式配置文件（不支持直接解析 Clash YAML）。如果机场后台没有直接提供「sing-box 订阅链接」，可以使用支持 sing-box 输出的在线订阅转换服务，或直接使用机场提供的 sing-box 专用入口。"
+  - q: "sing-box 里的 Rule-Set (SRS 规则集) 是什么？"
+    a: "传统 GeoSite/GeoIP 数据库体积庞大且占用大量移动设备内存（iOS 限制 VPN 扩展内存仅 50MB）。sing-box 独创的二进制 .srs 规则集体积缩小 90% 以上，加载极快且彻底解决了 iOS 端因内存溢出导致的 VPN 闪退问题。"
+  - q: "开启 sing-box 后如何查看当前实时连接与分流命中情况？"
+    a: "在配置文件的 experimental.clash_api 字段中开启外部控制面板后，可直接在浏览器访问 Yacd 或 MetaCubeXD 面板，或在官方 SFA/SFI 客户端内置的 Dashboard / Groups 页面实时切换节点与查看流量日志。"
+---
+import ProviderCard from '../../components/ProviderCard.astro';
+
+**sing-box** 是目前开源代理领域公认的“新一代通用代理平台（The universal proxy platform）”。它不仅作为底层核心被 v2rayN、Nekoray、软路由 HomeProxy 等工具广泛集成，官方还直接推出了全套免费原生图形客户端：**SFA（Android）**、**SFI（iOS/iPadOS）** 与 **SFM（macOS）**。
+
+如果你追求极致的内存效率、想在 iOS 上体验完全免费开源的高性能代理工具，或者需要驾驭最新的 VLESS / Hysteria2 / SRS 二进制规则集，sing-box 是 2027 年最值得掌握的技术方案。
+
+---
+
+## 一、为什么说 sing-box 代表了代理内核的未来？
+
+1. **极致的内存控制（专治 iOS 50MB 内存红线）**：苹果系统严格限制 Network Extension（VPN 进程）的内存上限为 50MB，传统大体积规则库极易触发 OOM 闪退。sing-box 推出的 **`.srs` 二进制规则集** 兼顾了极速匹配与超低内存占用，在 iPhone 上长时间运行稳如磐石。
+2. **全协议栈原生统一**：无论是传统的 Shadowsocks / Trojan，还是新一代 VLESS Reality、Hysteria2、TUIC v5、WireGuard，均在同一套 JSON 架构下原生实现，无需拼接多个外部插件。
+3. **官方全平台免费客户端**：Android 端可通过 GitHub / F-Droid 免费安装 SFA；iOS / macOS 端可通过非大陆区 App Store 免费下载官方 `sing-box` 应用。
+
+---
+
+## 二、全平台安装指南
+
+- **iOS / iPadOS / macOS**：使用美区/港区 Apple ID 登录 App Store，搜索 **`sing-box`**（开发者为 `SagerNet`），免费下载安装。
+- **Android**：前往 GitHub `SagerNet/sing-box` Releases 页面，下载 `SFA-x.x.x-universal.apk` 安装即可。
+- **Windows / Linux 命令行或桌面端**：桌面端推荐直接通过 [v2rayN](/client/v2rayn) 内置的 sing-box 核心调用，既享受 sing-box 的高性能，又无需手写 JSON。
+
+---
+
+## 三、导入 sing-box 订阅与配置启动
+
+1. 登录你已购买的机场官网后台，查找 **sing-box 专用订阅链接**（目前本库收录的主流 IEPL 专线均已逐步支持 sing-box 通用订阅下发）。
+2. 打开 SFA（安卓）或 SFI（苹果），切换到 **Profiles（配置）** 标签页。
+3. 点击右上角 **New Profile（新建配置）**：
+   - `Name`：填写机场名称（如「神行加速」）。
+   - `Type`：选择 **Remote（远程订阅）**。
+   - `URL`：粘贴 sing-box 订阅链接。
+   - 开启 **Auto Update（自动更新）**，点击右上角保存。
+4. 回到 **Dashboard（仪表盘）**，选中刚创建的配置，点击 **Enable（启动）** 并授予系统 VPN 权限。
+5. 切换到 **Groups（节点组）**，点击测速并选择低延迟的香港、日本或新加坡专线节点即可畅游全网。
+
+---
+
+## 四、sing-box 适配专线机场推荐
+
+sing-box 与 **VLESS + IEPL 专线** 的组合在移动端具备极低的电量消耗与超快重连速度，以下两家服务商均提供完善的通用订阅支持与高性价比套餐：
+
+<ProviderCard slug="shenxing-jiasu" />
+
+<ProviderCard slug="tiziyun" />

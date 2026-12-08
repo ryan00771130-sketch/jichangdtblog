@@ -1,0 +1,38 @@
+---
+title: "Mihomo (Clash.Meta) 与 sing-box 内核深度对比：2027 该选谁？"
+description: "从配置语法、规则集格式 (SRS vs MRS)、内存占用、协议支持与客户端生态五个维度，全面对比 Mihomo 与 sing-box 两大开源核心。"
+category: "协议科普"
+updatedAt: "2027-12-08"
+faqs:
+  - q: "Mihomo 就是以前的 Clash.Meta 吗？"
+    a: "是的，原 Clash 删库后，社区最活跃的分支 Clash.Meta 更名为 Mihomo 继续高频迭代，目前驱动着 Clash Verge Rev、FlClash、Stash 等主流客户端。"
+  - q: "普通用户需要自己研究 Mihomo 和 sing-box 的配置文件吗？"
+    a: "不需要。绝大多数主流机场的订阅链接都已针对 Clash (Mihomo) 做好了开箱即用的规则分流；新手直接用 Clash Verge Rev 或 FlClash 导入订阅即可。"
+  - q: "sing-box 在移动端有什么独特优势？"
+    a: "sing-box 的二进制 .srs 规则集内存占用极低，彻底解决了 iOS 50MB VPN 内存上限导致的闪退问题，且官方在非大陆区 App Store 提供完全免费的 SFI 客户端。"
+  - q: "软路由（OpenWrt）装 OpenClash (Mihomo) 还是 HomeProxy (sing-box)？"
+    a: "如果你熟悉 Clash 面板和策略组，选 OpenClash (Mihomo)；如果你的路由器内存较小（如 256MB）且追求极简高性能，选基于 sing-box 的 HomeProxy。"
+  - q: "两大内核都支持 VLESS 和 Trojan 吗？"
+    a: "两者均完整原生支持 VLESS (Reality)、Trojan、Shadowsocks、Hysteria2 与 TUIC v5 等全系现代协议。"
+---
+import ProviderCard from '../../components/ProviderCard.astro';
+
+2027 年的代理客户端虽然百花齐放，但剥开外壳看底层核心，几乎全部收敛到了 **Mihomo（原 Clash.Meta）** 与 **sing-box** 两大开源引擎之上。
+
+## 一、两大核心硬核参数对比
+
+| 对比维度 | Mihomo (Clash.Meta) | sing-box |
+| :--- | :--- | :--- |
+| **配置文件格式** | YAML（人类可读性极佳，机场生态最广） | JSON（结构严谨，适合程序化生成） |
+| **二进制规则集** | `.mrs` 规则集 | `.srs` 规则集（极低内存占用） |
+| **生态代表客户端** | Clash Verge Rev、FlClash、Stash、OpenClash | SFA / SFI / SFM、v2rayN、HomeProxy |
+| **新手上手门槛** | 极低（几乎所有机场一键订阅直出） | 中等（部分机场需订阅转换） |
+| **极致性能与内存** | 优秀 | **行业标杆（尤其适合 iOS 与低配路由）** |
+
+## 二、选型结论
+- **桌面端与多端省心用户**：首选 Mihomo 生态（[Clash Verge Rev](/client/clash-verge-rev) / [FlClash](/client/flclash)）。
+- **iOS 免费党与极客玩家**：首选 sing-box 生态（[sing-box](/client/sing-box) / [v2rayN](/client/v2rayn)）。
+
+<ProviderCard slug="shenxing-jiasu" />
+
+<ProviderCard slug="huanqiuti" />

@@ -1,0 +1,109 @@
+---
+// src/components/MegaFooter.astro
+import {
+  PROVIDERS,
+  TOPICS,
+  CLIENTS,
+  HOT_VS_PAIRS,
+  DOCS_SIDEBAR_GROUPS,
+  TOTAL_PROVIDERS,
+  TOTAL_PLANS,
+} from '../data/providers';
+
+const topProviders = [...PROVIDERS].sort((a, b) => b.score - a.score).slice(0, 12);
+const quickWikiLinks = DOCS_SIDEBAR_GROUPS.flatMap((g) => g.items).slice(0, 4);
+const currentYear = 2027;
+---
+
+<footer class="bg-white border-t border-slate-200 mt-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-200">
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
+          热门品牌评测直达
+        </h3>
+        <ul class="grid grid-cols-2 gap-x-3 gap-y-2 text-[12.5px] text-slate-600">
+          {topProviders.map((p) => (
+            <li>
+              <a href={`/review/${p.slug}`} class="hover:text-[#1E40AF] transition-colors flex items-center justify-between">
+                <span class="truncate">{p.name}</span>
+                <span class="text-[11px] font-mono text-slate-400 tabular-nums">{p.score}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
+          价格与场景选型专题
+        </h3>
+        <ul class="space-y-2 text-[12.5px] text-slate-600">
+          {TOPICS.map((t) => (
+            <li>
+              <a href={`/topic/${t.tag}`} class="hover:text-[#1E40AF] transition-colors">
+                {t.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
+          客户端指南与排障百科
+        </h3>
+        <ul class="space-y-2 text-[12.5px] text-slate-600">
+          {CLIENTS.map((c) => (
+            <li>
+              <a href={`/client/${c.slug}`} class="hover:text-[#1E40AF] transition-colors">
+                {c.name} 配置教程 ({c.platforms})
+              </a>
+            </li>
+          ))}
+          {quickWikiLinks.map((w) => (
+            <li>
+              <a href={w.href} class="hover:text-[#1E40AF] transition-colors line-clamp-1">
+                {w.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
+          热门 1v1 深度对比
+        </h3>
+        <ul class="space-y-2 text-[12.5px] text-slate-600">
+          {HOT_VS_PAIRS.map((item) => (
+            <li>
+              <a href={`/vs/${item.pair}`} class="hover:text-[#1E40AF] transition-colors">
+                {item.label} 哪个好？
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
+      <div class="flex items-center gap-2.5">
+        <span class="font-bold text-slate-900">机场灯塔</span>
+        <span class="text-slate-300">|</span>
+        <span>2027机场推荐实测库</span>
+        <span class="text-slate-300">|</span>
+        <span class="tabular-nums">已收录 {TOTAL_PROVIDERS} 家服务商 · {TOTAL_PLANS} 档套餐数据</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="/about" class="hover:text-slate-900">关于 N编辑部</a>
+        <a href="/providers" class="hover:text-slate-900">全库档案</a>
+        <a href="/ranks" class="hover:text-slate-900">6维榜单</a>
+        <a href="/coupons" class="hover:text-slate-900">优惠码大全</a>
+        <a href="/llms.txt" class="hover:text-slate-900 font-mono">llms.txt</a>
+        <a href="/sitemap-index.xml" class="hover:text-slate-900 font-mono">Sitemap</a>
+        <span>© {currentYear} 机场灯塔 · 2027机场推荐|科学上网。仅供网络技术研究与合规跨境办公参考。</span>
+      </div>
+    </div>
+  </div>
+</footer>

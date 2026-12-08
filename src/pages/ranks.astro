@@ -1,0 +1,95 @@
+---
+// src/pages/ranks.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { PROVIDERS, type Provider } from '../data/providers';
+
+const dimensions: { id: string; title: string; desc: string; list: Provider[]; value: (p: Provider) => string }[] = [
+  {
+    id: 'overall',
+    title: '1. 综合评分总榜',
+    desc: '按稳定性、线路规格、解锁能力与性价比综合加权',
+    list: [...PROVIDERS].sort((a, b) => b.score - a.score).slice(0, 10),
+    value: (p) => `${p.score} 分`,
+  },
+  {
+    id: 'cheapest-monthly',
+    title: '2. 入门月付低价榜',
+    desc: '按最低月付门槛升序排列，适合低预算与学生党',
+    list: [...PROVIDERS].sort((a, b) => a.monthlyPrice - b.monthlyPrice).slice(0, 10),
+    value: (p) => `¥${p.monthlyPrice}/月`,
+  },
+  {
+    id: 'cheapest-gb',
+    title: '3. 每 GB 单价性价比榜',
+    desc: '按入门套餐每 GB 流量折算单价升序排列',
+    list: [...PROVIDERS].sort((a, b) => a.pricePerGB - b.pricePerGB).slice(0, 10),
+    value: (p) => `¥${p.pricePerGB.toFixed(3)}/G`,
+  },
+  {
+    id: 'iepl-iplc',
+    title: '4. IEPL / IPLC 纯专线榜',
+    desc: '仅筛选全专线架构服务商，晚高峰低丢包保障',
+    list: PROVIDERS.filter((p) => p.architecture === 'IEPL 专线' || p.architecture === 'IPLC 专线').sort((a, b) => b.score - a.score),
+    value: (p) => p.architecture,
+  },
+  {
+    id: 'oldest',
+    title: '5. 老牌资历稳健榜',
+    desc: '按上线运营年份升序排列，久经考验防跑路',
+    list: [...PROVIDERS].sort((a, b) => a.foundedYear - b.foundedYear).slice(0, 10),
+    value: (p) => `${p.foundedYear} 年`,
+  },
+  {
+    id: 'no-expire',
+    title: '6. 不限时按量付费榜',
+    desc: '提供永不过期流量包的服务商综合排行',
+    list: PROVIDERS.filter((p) => p.tags.includes('no-expire')).sort((a, b) => b.score - a.score),
+    value: (p) => `${p.score} 分`,
+  },
+];
+---
+
+<BaseLayout
+  title="6 维细分排行榜：评分、低价、单GB成本、纯专线与老牌榜"
+  description="从综合评分、月付低价、每GB单价、IEPL/IPLC纯专线、运营年限与不限时套餐 6 个维度，客观量化对比 20 家机场。"
+>
+  <Breadcrumb currentTitle="6维榜单" />
+
+  <header class="bg-white border border-slate-200 rounded-lg p-6 mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">6 维细分排行榜</h1>
+    <p class="text-sm text-slate-600 mt-1">
+      拒绝单一主观排名，从 6 个独立量化指标实时生成细分榜单，助你精准匹配自身需求。
+    </p>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    {dimensions.map((dim) => (
+      <section id={dim.id} class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div class="px-5 py-3.5 bg-[#F8FAFC] border-b border-slate-200">
+          <h2 class="text-sm font-bold text-slate-900">{dim.title}</h2>
+          <p class="text-xs text-slate-500 mt-0.5">{dim.desc}</p>
+        </div>
+        <ol class="divide-y divide-slate-100 text-xs tabular-nums">
+          {dim.list.map((p, idx) => (
+            <li class="px-5 py-2.5 flex items-center justify-between gap-3 hover:bg-slate-50">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class={`w-5 h-5 rounded font-mono text-[11px] font-bold flex items-center justify-center shrink-0 ${idx < 3 ? 'bg-[#1E40AF] text-white' : 'bg-slate-100 text-slate-600'}`}>
+                  {idx + 1}
+                </span>
+                <a href={`/review/${p.slug}`} class="font-semibold text-slate-900 hover:text-[#1E40AF] truncate">
+                  {p.name}
+                </a>
+                <span class="text-[11px] text-slate-400 hidden sm:inline">{p.architecture}</span>
+              </div>
+              <div class="flex items-center gap-3 shrink-0">
+                <span class="font-mono font-semibold text-[#059669]">{dim.value(p)}</span>
+                <a href={`/review/${p.slug}`} class="text-[#1E40AF] hover:underline">详情</a>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

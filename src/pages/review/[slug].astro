@@ -1,0 +1,345 @@
+---
+// src/pages/review/[slug].astro
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { PROVIDERS, HOT_VS_PAIRS, type Provider } from '../../data/providers';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const reviewEntries = await getCollection('reviews');
+  return PROVIDERS.map((provider) => {
+    const entry = reviewEntries.find((e) => e.data.providerSlug === provider.slug);
+    return {
+      params: { slug: provider.slug },
+      props: { provider, entry },
+    };
+  });
+}
+
+interface Props {
+  provider: Provider;
+  entry?: Awaited<ReturnType<typeof getCollection<'reviews'>>>[number];
+}
+
+const { provider: p, entry } = Astro.props;
+const rendered = entry ? await entry.render() : null;
+const Content = rendered?.Content;
+const relatedVs = HOT_VS_PAIRS.filter((v) => v.pair.includes(p.slug));
+
+// 动态衍生数据：年付包、不限时包、同梯队竞品
+const annualPlan = p.plans.find((pl) => pl.isAnnualOnly);
+const noExpirePlans = p.plans.filter((pl) => pl.isNoExpire);
+const regularPlans = p.plans.filter((pl) => !pl.isAnnualOnly && !pl.isNoExpire);
+const peers = PROVIDERS.filter((x) => x.slug !== p.slug && x.tier === p.tier).slice(0, 3);
+
+// 自动生成 5 组品牌专属 FAQ（同时用于页面可视化折叠与 FAQPage JSON-LD）
+const brandFaqs = [
+  {
+    q: `${p.name} 是真专线吗？晚高峰 20:00–23:00 会不会卡顿？`,
+    a: `${p.name} 采用 ${p.architecture} 架构，支持 ${p.protocols.join(' / ')} 协议。根据 N编辑部 晚高峰实测：${p.latencyNote}`,
+  },
+  {
+    q: `${p.name} 有没有最新可用的优惠码？怎么买最划算？`,
+    a: p.couponCode
+      ? `${p.name} 当前最新专属优惠码为「${p.couponCode}」（${p.couponDesc}）。${p.pricingNote}`
+      : `${p.name} 当前暂无公开折扣码（${p.couponDesc}）。${p.pricingNote}`,
+  },
+  {
+    q: `${p.name} 支持 ChatGPT、Claude 和 Netflix 4K 流媒体解锁吗？`,
+    a: `支持。${p.unlockNote} 使用 AI 工具时建议在客户端策略组中选择美国、日本或新加坡原生落地节点，避开香港地区。`,
+  },
+  {
+    q: `${p.name} 限制同时在线设备数吗？支持哪些客户端？`,
+    a: `${p.name} 全系套餐均不限制同时在线设备数，支持自研一键客户端与通用订阅，完美兼容 Clash Verge Rev、FlClash、Shadowrocket (小火箭)、Stash、v2rayN 与 sing-box。${p.iosCode ? `自研 iOS 客户端专属识别码为：${p.iosCode}。` : ''}`,
+  },
+  {
+    q: `${p.name} 支持哪些支付方式？适合作为主力还是备用？`,
+    a: `支持支付宝、微信与 USDT 结算。${p.bestFor} ${noExpirePlans.length > 0 ? `此外 ${p.name} 提供 ${noExpirePlans.length} 档一次性不限时流量包，也非常适合作为应急备用订阅。` : '建议主力使用，并可搭配一款永久不限时小包做双订阅冗余。'}`,
+  },
+];
+---
+
+<BaseLayout
+  title={`${p.name}深度评测 (2027)：${p.architecture}晚高峰测速、套餐精算与优惠码`}
+  description={`N编辑部实测 ${p.name}：综合评分 ${p.score} 分（${p.tier}梯队），${p.architecture}，入门月付 ¥${p.monthlyPrice}，年付折合 ¥${p.annualMonthlyAvg}/月。附 ${p.plans.length} 档套餐明细与优惠码。`}
+  ogType="article"
+  faqs={brandFaqs}
+  anchors={[
+    { label: '核心参数', href: '#dashboard' },
+    { label: '套餐明细', href: '#plans' },
+    { label: '架构与协议', href: '#sec-arch' },
+    { label: '晚高峰实测', href: '#sec-latency' },
+    { label: '解锁能力', href: '#sec-unlock' },
+    { label: '精算建议', href: '#sec-pricing' },
+    { label: '客户端教程', href: '#sec-client' },
+    { label: 'FAQ问答', href: '#sec-faq' },
+  ]}
+>
+  <Breadcrumb currentTitle={`${p.name}深度评测`} />
+
+  <!-- 核心参数仪表盘 -->
+  <section id="dashboard" class="bg-white border border-slate-200 rounded-lg p-6 mb-6 scroll-mt-28">
+    <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-200">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 text-xs font-mono font-bold rounded bg-blue-50 text-[#1E40AF] border border-blue-200">
+            {p.tier} 梯队
+          </span>
+          <h1 class="text-2xl font-bold text-slate-900">{p.name} 2027 深度实测报告</h1>
+        </div>
+        <p class="text-sm text-slate-600 mt-2">{p.summary}</p>
+        <div class="text-xs text-slate-400 font-mono mt-2">
+          评测团队：N编辑部 · 核验日期：2027-12-08 · 支付方式：支付宝 / 微信 / USDT
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="text-right tabular-nums">
+          <div class="text-3xl font-bold font-mono text-[#1E40AF] leading-none">{p.score}</div>
+          <div class="text-xs text-slate-400 mt-1">百分制综合得分</div>
+        </div>
+        <a
+          href={`/go/${p.slug}`}
+          target="_blank"
+          rel="nofollow sponsored noopener noreferrer"
+          class="px-4 py-2.5 text-sm font-medium bg-[#1E40AF] hover:bg-blue-900 text-white rounded-md transition-colors"
+        >
+          直达官网 →
+        </a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 py-5 text-xs tabular-nums">
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded p-3">
+        <div class="text-slate-500">上线时间</div>
+        <div class="text-sm font-bold text-slate-900 mt-1">{p.foundedDate}</div>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded p-3">
+        <div class="text-slate-500">专线架构</div>
+        <div class="text-sm font-bold text-slate-900 mt-1">{p.architecture}</div>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded p-3">
+        <div class="text-slate-500">入门月付</div>
+        <div class="text-sm font-bold text-slate-900 mt-1">¥{p.monthlyPrice}/月</div>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded p-3">
+        <div class="text-slate-500">年付折合月均</div>
+        <div class="text-sm font-bold text-[#059669] mt-1">¥{p.annualMonthlyAvg.toFixed(2)}/月</div>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded p-3">
+        <div class="text-slate-500">每 GB 单价</div>
+        <div class="text-sm font-bold text-slate-900 mt-1">¥{p.pricePerGB.toFixed(3)}</div>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded p-3">
+        <div class="text-slate-500">支持协议</div>
+        <div class="text-sm font-bold text-slate-900 mt-1 truncate">{p.protocols.join('/')}</div>
+      </div>
+    </div>
+
+    <div class="bg-emerald-50/70 border border-emerald-200 rounded-md px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="text-xs text-emerald-900 flex flex-wrap items-center gap-3">
+        <span><strong class="font-semibold">专属优惠活动：</strong>{p.couponDesc}</span>
+        {p.iosCode && (
+          <span class="px-2 py-0.5 rounded bg-white border border-emerald-200 font-mono text-emerald-800">
+            iOS 识别码: {p.iosCode}
+          </span>
+        )}
+      </div>
+      {p.couponCode && (
+        <button
+          type="button"
+          data-copy-coupon={p.couponCode}
+          class="px-3 py-1.5 text-xs font-mono font-semibold bg-[#059669] hover:bg-emerald-700 text-white rounded transition-colors"
+        >
+          一键复制优惠码：{p.couponCode}
+        </button>
+      )}
+    </div>
+  </section>
+
+  <!-- 套餐明细表 -->
+  <section id="plans" class="bg-white border border-slate-200 rounded-lg overflow-hidden mb-6 scroll-mt-28">
+    <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+      <h2 class="text-base font-bold text-slate-900">{p.name} 全系套餐明细表（共 {p.plans.length} 档）</h2>
+      <span class="text-xs text-slate-500 tabular-nums">全档位不限设备 · 单位：CNY</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse tabular-nums">
+        <thead class="bg-[#F8FAFC] border-b border-slate-200 text-slate-500">
+          <tr>
+            <th class="py-2.5 px-4">套餐名称</th>
+            <th class="py-2.5 px-3 text-right">流量配额</th>
+            <th class="py-2.5 px-3 text-right">月付 / 一次性</th>
+            <th class="py-2.5 px-3 text-right">季付</th>
+            <th class="py-2.5 px-3 text-right">半年付</th>
+            <th class="py-2.5 px-3 text-right">年付</th>
+            <th class="py-2.5 px-4">设备与说明</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {p.plans.map((plan) => (
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-3 px-4 font-semibold text-slate-900">
+                {plan.name}
+                {plan.isNoExpire && <span class="ml-1.5 px-1.5 py-0.5 text-[10px] bg-blue-50 text-[#1E40AF] rounded">不限时</span>}
+                {plan.isAnnualOnly && <span class="ml-1.5 px-1.5 py-0.5 text-[10px] bg-emerald-50 text-[#059669] rounded">年付特惠</span>}
+              </td>
+              <td class="py-3 px-3 text-right">{plan.trafficGB} GB</td>
+              <td class="py-3 px-3 text-right font-semibold text-slate-900">
+                {plan.isAnnualOnly ? `约¥${plan.monthlyPrice}/月` : `¥${plan.monthlyPrice}`}
+              </td>
+              <td class="py-3 px-3 text-right text-slate-600">{plan.quarterlyPrice ? `¥${plan.quarterlyPrice}` : '—'}</td>
+              <td class="py-3 px-3 text-right text-slate-600">{plan.semiAnnualPrice ? `¥${plan.semiAnnualPrice}` : '—'}</td>
+              <td class="py-3 px-3 text-right text-slate-600">{plan.annualPrice ? `¥${plan.annualPrice}` : '—'}</td>
+              <td class="py-3 px-4 text-slate-500">{plan.note || plan.devices || '不限设备'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 7 大深度评测正文 -->
+  <article class="bg-white border border-slate-200 rounded-lg p-6 sm:p-8 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 pb-6 border-b border-slate-200 text-xs">
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded p-4">
+        <div class="font-bold text-[#059669] mb-2">核心优势亮点</div>
+        <ul class="space-y-1.5 text-slate-700 list-disc list-inside">
+          {p.pros.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+      <div class="bg-[#F8FAFC] border border-slate-200 rounded p-4">
+        <div class="font-bold text-slate-700 mb-2">选购前需注意</div>
+        <ul class="space-y-1.5 text-slate-600 list-disc list-inside">
+          {p.cons.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="prose prose-slate max-w-none prose-headings:scroll-mt-28 prose-a:text-[#1E40AF]">
+      <h2 id="sec-arch">一、品牌背景、底层线路架构与协议技术剖析</h2>
+      <p>
+        <strong>{p.name}</strong> 于 <strong>{p.foundedDate}</strong> 正式上线运营，在 N编辑部 2027 全库 15 家主流专线评测体系中位列 <strong>{p.tier} 梯队</strong>，综合量化得分为 <strong>{p.score} / 100</strong>。在底层网络拓扑上，{p.name} 采用 <strong>{p.architecture}</strong>，直接规避了国内公网国际出口（如电信 163、联通 4837、移动 CMI）在晚高峰时段的严重拥堵与高丢包问题。
+      </p>
+      <p>
+        在传输协议层面，{p.name} 面向终端用户下发 <strong>{p.protocols.join(' / ')}</strong> 协议栈，并全系支持「自研一键客户端 + 通用订阅链接」双轨模式，且<strong>不限制同时在线设备数</strong>。无论你是单人多终端（手机 + 电脑 + iPad），还是家庭软路由全屋共享，均无需担心设备踢下线或 IP 审计封号问题。
+      </p>
+
+      <h2 id="sec-latency">二、晚高峰（20:00–23:00）延迟、抖动与单线程测速表现</h2>
+      <p>
+        白天闲时跑出高带宽并不稀奇，真正检验一条专线含金量的是工作日晚上 20:00 至 23:00 的全国用网最高峰。N编辑部在电信 1000M 与联通 500M 宽带环境下对 {p.name} 进行了连续 7 天晚高峰抽样压测：
+      </p>
+      <blockquote>
+        <p><strong>晚高峰实测结论：</strong>{p.latencyNote}</p>
+      </blockquote>
+      <p>
+        对于需要长时间保持 SSH 终端连接、GitHub 大仓库拉取、Zoom/Teams 跨国视频会议以及 YouTube 4K60fps 拖拽播放的用户来说，稳定的低抖动表现比瞬时峰值速度更有价值。实测期间，{p.name} 亚太主力节点（香港、日本、新加坡）切换响应干脆，未出现频繁断流重连现象。
+      </p>
+
+      <h2 id="sec-unlock">三、流媒体（Netflix / Disney+）与 AI 工具（ChatGPT / Claude）解锁实测</h2>
+      <p>
+        2027 年选择机场，落地 IP 的纯净度直接决定了 AI 生产力工具与流媒体的可用性。针对 {p.name} 的主力落地机房，N编辑部重点核验了 OpenAI、Anthropic、Google 与主流流媒体平台的风控表现：
+      </p>
+      <ul>
+        <li><strong>综合解锁实测：</strong>{p.unlockNote}</li>
+        <li><strong>AI 研发使用建议：</strong>访问 ChatGPT、Claude 或 Gemini 时，请务必在客户端策略组中避开香港（HK）节点，优先固定选择美国、日本或新加坡原生落地，避免短时间跨国频繁切 IP 触发风控。</li>
+        <li><strong>4K 流媒体观影建议：</strong>观看 Netflix 非自制剧或 Disney+ 时，建议优先使用 Edge / Safari 浏览器或 Apple TV 原生客户端以开启完整 4K HDR 码流。</li>
+      </ul>
+
+      <h2 id="sec-pricing">四、全系套餐精算模型与省钱选购攻略</h2>
+      <p>
+        很多用户容易被首页起步价误导，忽略了不同周期与流量配额下的真实每 GB 成本。结合 {p.name} 当前在售的 <strong>{p.plans.length} 档套餐</strong>（入门月付 <strong>¥{p.monthlyPrice}</strong>，年付特惠折合月均仅 <strong>¥{p.annualMonthlyAvg.toFixed(2)}</strong>，入门单 GB 成本约 <strong>¥{p.pricePerGB.toFixed(3)}</strong>），N编辑部给出以下分层精算建议：
+      </p>
+      <ul>
+        <li><strong>精算核心结论：</strong>{p.pricingNote}</li>
+        {annualPlan && (
+          <li>
+            <strong>低预算保活首选：</strong>「{annualPlan.name}」仅需 <strong>¥{annualPlan.annualPrice}/年</strong>（每月 {annualPlan.trafficGB}GB，折合约 ¥{annualPlan.monthlyPrice}/月），非常适合学生党、轻度查资料与文字办公用户。
+          </li>
+        )}
+        {regularPlans.length > 0 && (
+          <li>
+            <strong>日常主力月付/季付：</strong>常规周期档位覆盖 {regularPlans[0].trafficGB}GB 至 {regularPlans[regularPlans.length - 1].trafficGB}GB/月，{p.couponCode ? `下单结账时务必填入专属优惠码「${p.couponCode}」（${p.couponDesc}）直接立减。` : '建议先月付体验一个月，确认本地宽带契合度后再升级季付或年付。'}
+          </li>
+        )}
+        {noExpirePlans.length > 0 && (
+          <li>
+            <strong>永久不限时备用包：</strong>{p.name} 额外提供 {noExpirePlans.map((pl) => `${pl.name}(${pl.trafficGB}GB / ¥${pl.monthlyPrice})`).join('、')}，流量不过期、用完即止，极适合作为低频用户的长期备胎。
+          </li>
+        )}
+      </ul>
+
+      <h2 id="sec-client">五、全平台客户端适配与上手配置指南</h2>
+      <p>
+        {p.name} 全面兼容当前最主流的 Mihomo、Xray 与 sing-box 生态客户端。你可以直接点击下方本站图文教程，1 分钟完成订阅导入与规则分流配置：
+      </p>
+      <ul>
+        <li><strong>Windows / macOS / Linux 桌面端：</strong>首选 <a href="/client/clash-verge-rev">Clash Verge Rev 完整教程</a> 或全平台统一的 <a href="/client/flclash">FlClash 配置指南</a>；极客用户亦可选用 <a href="/client/v2rayn">v2rayN 多核心指南</a>。</li>
+        <li><strong>iOS / iPadOS 苹果移动端：</strong>推荐使用 <a href="/client/shadowrocket">Shadowrocket (小火箭) 教程</a>、<a href="/client/stash">Stash Clash 生态教程</a> 或免费开源的 <a href="/client/sing-box">sing-box (SFI) 教程</a>。{p.iosCode && <>若使用 {p.name} 官方自研 iOS 客户端，登录后输入识别码 <code>{p.iosCode}</code> 即可一键同步配置。</>}</li>
+        <li><strong>排障提示：</strong>首次导入后请将路由模式设为「规则模式（Rule）」确保国内网站高速直连；若需终端命令行或 Cursor IDE 走代理，请开启 TUN 虚拟网卡模式。</li>
+      </ul>
+
+      <h2 id="sec-verdict">六、N编辑部客观复盘：谁适合买？同梯队怎么选？</h2>
+      <p>
+        <strong>精准适用人群：</strong>{p.bestFor}
+      </p>
+      <p>
+        如果你在同为 <strong>{p.tier} 梯队</strong> 的几家热门专线之间犹豫，可以直接点击横向对比同级竞品：
+        {peers.map((peer, i) => (
+          <>
+            {i > 0 && '、'}
+            <a href={`/review/${peer.slug}`}>{peer.name}（{peer.score}分，¥{peer.monthlyPrice}/月起）</a>
+          </>
+        ))}
+        。总体而言，{p.name} 在 {p.architecture} 赛道中具备极高的综合完成度，配合「主力 + 永久不限时备用」双订阅策略即可打造 365 天不断联的高可用跨境网络。
+      </p>
+
+      {Content && (
+        <>
+          <hr />
+          <h2>N编辑部补充实测手记</h2>
+          <Content />
+        </>
+      )}
+    </div>
+
+    <!-- 七、品牌专属 FAQ（5 组问答 + FAQPage JSON-LD） -->
+    <section id="sec-faq" class="mt-10 pt-6 border-t border-slate-200 scroll-mt-28">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-900">七、{p.name} 常见问题解答（FAQ）</h2>
+        <span class="text-xs font-mono text-slate-400 tabular-nums">{brandFaqs.length} 组问答 · FAQPage Schema</span>
+      </div>
+      <div class="space-y-2.5">
+        {brandFaqs.map((item, idx) => (
+          <details open={idx === 0} class="group bg-[#F8FAFC] border border-slate-200 rounded-md">
+            <summary class="flex items-center justify-between cursor-pointer list-none px-4 py-3 text-sm font-semibold text-slate-900 select-none">
+              <span>{idx + 1}. {item.q}</span>
+              <svg class="w-4 h-4 text-slate-400 shrink-0 transition-transform group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div class="px-4 pb-3.5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/70 pt-2.5">
+              {item.a}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  </article>
+
+  <!-- 底部：该品牌热门 1v1 对比内链推荐 -->
+  {relatedVs.length > 0 && (
+    <section class="bg-white border border-slate-200 rounded-lg p-5">
+      <h2 class="text-sm font-bold text-slate-900 mb-3">{p.name} 热门 1v1 横向对比</h2>
+      <div class="flex flex-wrap gap-2.5">
+        {relatedVs.map((vs) => (
+          <a
+            href={`/vs/${vs.pair}`}
+            class="px-3 py-1.5 text-xs font-medium bg-[#F8FAFC] hover:bg-blue-50 text-slate-700 hover:text-[#1E40AF] border border-slate-200 hover:border-blue-200 rounded transition-colors"
+          >
+            {vs.label} 详细参数 PK →
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>

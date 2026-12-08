@@ -1,0 +1,309 @@
+---
+// src/pages/index.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  PROVIDERS,
+  TOPICS,
+  DOCS_SIDEBAR_GROUPS,
+  TOTAL_PROVIDERS,
+  TOTAL_PLANS,
+} from '../data/providers';
+
+const sortedProviders = [...PROVIDERS].sort((a, b) => b.score - a.score);
+const topOne = sortedProviders[0];
+
+const sixRanks = [
+  { title: '综合评分 Top 3', list: [...PROVIDERS].sort((a, b) => b.score - a.score).slice(0, 3), metric: (p: typeof topOne) => `${p.score} 分` },
+  { title: '极致低价月付 Top 3', list: [...PROVIDERS].sort((a, b) => a.monthlyPrice - b.monthlyPrice).slice(0, 3), metric: (p: typeof topOne) => `¥${p.monthlyPrice}/月` },
+  { title: '单 GB 最低价 Top 3', list: [...PROVIDERS].sort((a, b) => a.pricePerGB - b.pricePerGB).slice(0, 3), metric: (p: typeof topOne) => `¥${p.pricePerGB.toFixed(3)}/G` },
+  { title: 'IEPL/IPLC 纯专线 Top 3', list: PROVIDERS.filter((p) => p.architecture.includes('专线')).sort((a, b) => b.score - a.score).slice(0, 3), metric: (p: typeof topOne) => p.architecture },
+  { title: '老牌资历最深 Top 3', list: [...PROVIDERS].sort((a, b) => a.foundedYear - b.foundedYear).slice(0, 3), metric: (p: typeof topOne) => `${p.foundedYear}年` },
+  { title: '不限时按量优选 Top 3', list: PROVIDERS.filter((p) => p.tags.includes('no-expire')).sort((a, b) => b.score - a.score).slice(0, 3), metric: (p: typeof topOne) => `${p.score} 分` },
+];
+
+const latestArticles = DOCS_SIDEBAR_GROUPS.flatMap((g) =>
+  g.items.map((item) => ({ ...item, category: g.title }))
+).slice(0, 8);
+---
+
+<BaseLayout
+  title="2027 机场评测门户与全库参数对比总榜"
+  description={`实时追踪 ${TOTAL_PROVIDERS} 家主流机场与 ${TOTAL_PLANS} 档套餐价格、IEPL/IPLC 专线架构、每GB单价与专属优惠码。`}
+  itemList={{
+    name: '2027 机场综合评分总榜',
+    items: sortedProviders.map((p) => ({ name: p.name, url: `/review/${p.slug}` })),
+  }}
+>
+  <section id="filter-section" class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-8">
+    <div class="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-2 py-0.5 text-[11px] font-semibold bg-blue-50 text-[#1E40AF] border border-blue-200 rounded">
+            #1 全库综合标杆
+          </span>
+          <span class="text-xs font-mono text-slate-500 tabular-nums">始于 {topOne.foundedYear} · {topOne.architecture}</span>
+        </div>
+        <div class="flex items-baseline justify-between">
+          <h1 class="text-2xl font-bold text-slate-900">{topOne.name}</h1>
+          <div class="text-2xl font-bold font-mono text-[#1E40AF] tabular-nums">{topOne.score} <span class="text-xs font-normal text-slate-400">/100</span></div>
+        </div>
+        <p class="text-xs text-slate-600 mt-2 leading-relaxed">{topOne.summary}</p>
+        <div class="flex flex-wrap gap-1.5 mt-3">
+          {topOne.pros.map((pro) => (
+            <span class="px-2 py-0.5 text-[11px] bg-[#F8FAFC] border border-slate-200 text-slate-700 rounded">
+              {pro}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button
+          type="button"
+          data-copy-coupon={topOne.couponCode}
+          class="px-2.5 py-1.5 text-xs font-mono rounded bg-emerald-50 text-[#059669] border border-emerald-200 hover:bg-emerald-100"
+        >
+          复制码: {topOne.couponCode}
+        </button>
+        <div class="flex items-center gap-2">
+          <a href={`/review/${topOne.slug}`} class="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800 rounded">
+            评测详情
+          </a>
+          <a href={`/go/${topOne.slug}`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="px-3 py-1.5 text-xs font-medium bg-[#1E40AF] hover:bg-blue-900 text-white rounded">
+            访问官网 →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+          <h2 class="text-sm font-bold text-slate-900">多条件实时筛选器</h2>
+          <span id="filter-count" class="text-xs font-mono text-slate-500 tabular-nums">
+            当前匹配 {TOTAL_PROVIDERS} / {TOTAL_PROVIDERS} 家
+          </span>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="w-16 text-slate-500 font-medium shrink-0">月付预算</span>
+            <button type="button" data-filter-price="all" class="filter-btn active-filter px-2.5 py-1 rounded border border-slate-200">全部</button>
+            <button type="button" data-filter-price="10" class="filter-btn px-2.5 py-1 rounded border border-slate-200">≤ ¥10</button>
+            <button type="button" data-filter-price="20" class="filter-btn px-2.5 py-1 rounded border border-slate-200">≤ ¥20</button>
+            <button type="button" data-filter-price="30" class="filter-btn px-2.5 py-1 rounded border border-slate-200">≤ ¥30</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="w-16 text-slate-500 font-medium shrink-0">专线架构</span>
+            <button type="button" data-filter-arch="all" class="filter-btn active-filter px-2.5 py-1 rounded border border-slate-200">全部</button>
+            <button type="button" data-filter-arch="IEPL" class="filter-btn px-2.5 py-1 rounded border border-slate-200">IEPL 专线</button>
+            <button type="button" data-filter-arch="IPLC" class="filter-btn px-2.5 py-1 rounded border border-slate-200">IPLC 专线</button>
+            <button type="button" data-filter-arch="中转" class="filter-btn px-2.5 py-1 rounded border border-slate-200">BGP 中转</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="w-16 text-slate-500 font-medium shrink-0">特性标签</span>
+            <button type="button" data-filter-tag="all" class="filter-btn active-filter px-2.5 py-1 rounded border border-slate-200">不限</button>
+            <button type="button" data-filter-tag="no-expire" class="filter-btn px-2.5 py-1 rounded border border-slate-200">不限时流量包</button>
+            <button type="button" data-filter-tag="ai" class="filter-btn px-2.5 py-1 rounded border border-slate-200">ChatGPT 原生</button>
+            <button type="button" data-filter-tag="emby" class="filter-btn px-2.5 py-1 rounded border border-slate-200">1TB+ 大流量</button>
+            <button type="button" data-filter-tag="hysteria2" class="filter-btn px-2.5 py-1 rounded border border-slate-200">VLESS / 新协议</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span>筛选结果直接联动下方 {TOTAL_PROVIDERS} 家全库数据总表</span>
+        <button id="reset-filters-btn" type="button" class="text-[#1E40AF] hover:underline font-medium">重置筛选</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="comparison-table" class="bg-white border border-slate-200 rounded-lg overflow-hidden mb-10">
+    <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+      <h2 class="text-base font-bold text-slate-900">全库 {TOTAL_PROVIDERS} 家服务商核心参数总表</h2>
+      <span class="text-xs text-slate-500 tabular-nums">按综合评分降序排列 · 单位：CNY</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-[#F8FAFC] border-b border-slate-200 text-slate-500 font-semibold">
+          <tr>
+            <th class="py-2.5 px-4">排名 / 品牌</th>
+            <th class="py-2.5 px-3">梯队</th>
+            <th class="py-2.5 px-3">架构</th>
+            <th class="py-2.5 px-3">支持协议</th>
+            <th class="py-2.5 px-3 text-right">入门月付</th>
+            <th class="py-2.5 px-3 text-right">年付月均</th>
+            <th class="py-2.5 px-3 text-right">每GB单价</th>
+            <th class="py-2.5 px-3 text-right">综合评分</th>
+            <th class="py-2.5 px-3">专属优惠码</th>
+            <th class="py-2.5 px-4 text-right">操作</th>
+          </tr>
+        </thead>
+        <tbody id="provider-tbody" class="divide-y divide-slate-100 tabular-nums">
+          {sortedProviders.map((p, idx) => (
+            <tr
+              class="hover:bg-slate-50/80 transition-colors"
+              data-price={p.monthlyPrice}
+              data-arch={p.architecture}
+              data-tags={p.tags.join(',')}
+            >
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-5 text-slate-400 font-mono">#{idx + 1}</span>
+                  <div>
+                    <a href={`/review/${p.slug}`} class="font-semibold text-slate-900 hover:text-[#1E40AF]">
+                      {p.name}
+                    </a>
+                    <div class="text-[11px] text-slate-400">{p.foundedYear}年上线</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3 px-3">
+                <span class={`px-1.5 py-0.5 rounded font-mono font-bold text-[11px] ${p.tier === 'S' ? 'bg-blue-50 text-[#1E40AF] border border-blue-200' : 'bg-slate-100 text-slate-700'}`}>
+                  {p.tier}
+                </span>
+              </td>
+              <td class="py-3 px-3 text-slate-700 whitespace-nowrap">{p.architecture}</td>
+              <td class="py-3 px-3 text-slate-500 max-w-[140px] truncate">{p.protocols.join(', ')}</td>
+              <td class="py-3 px-3 text-right font-semibold text-slate-900">¥{p.monthlyPrice}</td>
+              <td class="py-3 px-3 text-right text-slate-600">¥{p.annualMonthlyAvg.toFixed(1)}</td>
+              <td class="py-3 px-3 text-right text-slate-600">¥{p.pricePerGB.toFixed(3)}</td>
+              <td class="py-3 px-3 text-right font-mono font-bold text-[#1E40AF]">{p.score}</td>
+              <td class="py-3 px-3">
+                {p.couponCode ? (
+                  <button
+                    type="button"
+                    data-copy-coupon={p.couponCode}
+                    class="px-2 py-0.5 rounded bg-emerald-50 text-[#059669] border border-emerald-200 font-mono text-[11px] hover:bg-emerald-100"
+                  >
+                    {p.couponCode}
+                  </button>
+                ) : (
+                  <span class="text-slate-400">—</span>
+                )}
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <a href={`/review/${p.slug}`} class="text-[#1E40AF] hover:underline font-medium mr-2.5">评测</a>
+                <a href={`/go/${p.slug}`} target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-slate-600 hover:text-slate-900">官网↗</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="rank-matrix" class="mb-10">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-base font-bold text-slate-900">6 维细分榜单矩阵</h2>
+      <a href="/ranks" class="text-xs text-[#1E40AF] hover:underline">查看完整榜单 →</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {sixRanks.map((rank) => (
+        <div class="bg-white border border-slate-200 rounded-lg p-4">
+          <h3 class="text-xs font-bold text-slate-900 pb-2 mb-2.5 border-b border-slate-100">{rank.title}</h3>
+          <ol class="space-y-2 text-xs tabular-nums">
+            {rank.list.map((p, i) => (
+              <li class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 rounded bg-slate-100 text-slate-600 font-mono text-[10px] flex items-center justify-center">{i + 1}</span>
+                  <a href={`/review/${p.slug}`} class="font-medium text-slate-800 hover:text-[#1E40AF]">{p.name}</a>
+                </div>
+                <span class="font-mono text-slate-600">{rank.metric(p)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="topic-grid" class="mb-10">
+    <h2 class="text-base font-bold text-slate-900 mb-4">12 大长尾选型专题</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      {TOPICS.map((t) => (
+        <a href={`/topic/${t.tag}`} class="block bg-white border border-slate-200 hover:border-[#1E40AF] rounded-lg p-4 transition-colors group">
+          <div class="text-[11px] font-medium text-slate-400 mb-1">{t.category}</div>
+          <div class="text-sm font-bold text-slate-900 group-hover:text-[#1E40AF]">{t.shortTitle}</div>
+          <p class="text-xs text-slate-500 mt-1 line-clamp-2">{t.desc}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="latest-wiki" class="bg-white border border-slate-200 rounded-lg p-5">
+    <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+      <h2 class="text-base font-bold text-slate-900">最新排障百科与客户端指南</h2>
+      <a href="/wiki" class="text-xs text-[#1E40AF] hover:underline">进入知识库 →</a>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+      {latestArticles.map((art) => (
+        <a href={art.href} class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0 hover:text-[#1E40AF] group">
+          <span class="truncate pr-3 text-slate-800 group-hover:text-[#1E40AF]">{art.title}</span>
+          <span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">{art.category}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .active-filter {
+    background-color: #1e40af;
+    color: #ffffff;
+    border-color: #1e40af;
+  }
+</style>
+
+<script>
+  const state = { price: 'all', arch: 'all', tag: 'all' };
+  const rows = Array.from(document.querySelectorAll('#provider-tbody tr'));
+  const countEl = document.getElementById('filter-count');
+
+  function applyFilters() {
+    let visible = 0;
+    rows.forEach((row) => {
+      const price = Number(row.getAttribute('data-price'));
+      const arch = row.getAttribute('data-arch') || '';
+      const tags = (row.getAttribute('data-tags') || '').split(',');
+
+      const okPrice = state.price === 'all' || price <= Number(state.price);
+      const okArch = state.arch === 'all' || arch.includes(state.arch);
+      const okTag = state.tag === 'all' || tags.includes(state.tag);
+
+      const show = okPrice && okArch && okTag;
+      row.classList.toggle('hidden', !show);
+      if (show) visible++;
+    });
+    if (countEl) countEl.textContent = `当前匹配 ${visible} / ${rows.length} 家`;
+  }
+
+  function bindGroup(attr: string, key: 'price' | 'arch' | 'tag') {
+    const btns = document.querySelectorAll(`[data-filter-${attr}]`);
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btns.forEach((b) => b.classList.remove('active-filter'));
+        btn.classList.add('active-filter');
+        state[key] = btn.getAttribute(`data-filter-${attr}`) || 'all';
+        applyFilters();
+      });
+    });
+  }
+
+  bindGroup('price', 'price');
+  bindGroup('arch', 'arch');
+  bindGroup('tag', 'tag');
+
+  document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
+    state.price = 'all';
+    state.arch = 'all';
+    state.tag = 'all';
+    document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active-filter'));
+    document.querySelectorAll('[data-filter-price="all"], [data-filter-arch="all"], [data-filter-tag="all"]').forEach((b) =>
+      b.classList.add('active-filter')
+    );
+    applyFilters();
+  });
+</script>

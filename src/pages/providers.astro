@@ -1,0 +1,100 @@
+---
+// src/pages/providers.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { PROVIDERS, TOTAL_PROVIDERS, TOTAL_PLANS } from '../data/providers';
+
+const tiers = ['S', 'A', 'B'] as const;
+const tierNames: Record<string, string> = {
+  S: 'S 梯队 · 顶级专线标杆',
+  A: 'A 梯队 · 均衡主力优选',
+  B: 'B 梯队 · 高性价比与专项优选',
+};
+---
+
+<BaseLayout
+  title={`全库档案：${TOTAL_PROVIDERS} 家主流机场参数与梯队名录`}
+  description={`完整收录 ${TOTAL_PROVIDERS} 家服务商与 ${TOTAL_PLANS} 档套餐档案，按 S/A/B 三大梯队分类展示架构、协议、价格与优缺点。`}
+  itemList={{
+    name: '全库服务商档案',
+    items: PROVIDERS.map((p) => ({ name: p.name, url: `/review/${p.slug}` })),
+  }}
+>
+  <Breadcrumb currentTitle="全库档案" />
+
+  <header class="bg-white border border-slate-200 rounded-lg p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">全库服务商档案</h1>
+      <p class="text-sm text-slate-600 mt-1 tabular-nums">
+        共收录 {TOTAL_PROVIDERS} 家服务商 / {TOTAL_PLANS} 档套餐，按综合实力划分为 S/A/B 三个梯队。
+      </p>
+    </div>
+    <div class="flex items-center gap-2 text-xs">
+      {tiers.map((t) => (
+        <a href={`#tier-${t}`} class="px-2.5 py-1.5 rounded bg-[#F8FAFC] hover:bg-blue-50 text-slate-700 hover:text-[#1E40AF] border border-slate-200 font-mono font-semibold">
+          {t} 梯队
+        </a>
+      ))}
+    </div>
+  </header>
+
+  <div class="space-y-8">
+    {tiers.map((tier) => {
+      const list = PROVIDERS.filter((p) => p.tier === tier).sort((a, b) => b.score - a.score);
+      return (
+        <section id={`tier-${tier}`} class="scroll-mt-28">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-slate-900">{tierNames[tier]}</h2>
+            <span class="text-xs font-mono text-slate-400 tabular-nums">{list.length} 家</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {list.map((p) => (
+              <div class="bg-white border border-slate-200 rounded-lg p-4 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+                    <div>
+                      <a href={`/review/${p.slug}`} class="text-base font-bold text-slate-900 hover:text-[#1E40AF]">
+                        {p.name}
+                      </a>
+                      <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums">
+                        {p.foundedYear}年上线 · {p.architecture}
+                      </div>
+                    </div>
+                    <span class="text-base font-bold font-mono text-[#1E40AF] tabular-nums">{p.score}</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-2.5 line-clamp-2">{p.summary}</p>
+                  <div class="grid grid-cols-3 gap-1.5 mt-3 text-[11px] tabular-nums">
+                    <div class="bg-[#F8FAFC] border border-slate-200 rounded px-2 py-1">
+                      <span class="text-slate-400 block">月付</span>
+                      <strong class="text-slate-900">¥{p.monthlyPrice}</strong>
+                    </div>
+                    <div class="bg-[#F8FAFC] border border-slate-200 rounded px-2 py-1">
+                      <span class="text-slate-400 block">单GB</span>
+                      <strong class="text-slate-900">¥{p.pricePerGB.toFixed(3)}</strong>
+                    </div>
+                    <div class="bg-[#F8FAFC] border border-slate-200 rounded px-2 py-1">
+                      <span class="text-slate-400 block">套餐数</span>
+                      <strong class="text-slate-900">{p.plans.length} 档</strong>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                  {p.couponCode ? (
+                    <button data-copy-coupon={p.couponCode} class="px-2 py-1 font-mono rounded bg-emerald-50 text-[#059669] border border-emerald-200">
+                      {p.couponCode}
+                    </button>
+                  ) : (
+                    <span class="text-slate-400">无公开码</span>
+                  )}
+                  <a href={`/review/${p.slug}`} class="text-[#1E40AF] font-medium hover:underline">
+                    查看档案 →
+                  </a>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</BaseLayout>

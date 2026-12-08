@@ -1,0 +1,124 @@
+---
+title: "Clash Verge Rev (Mihomo) 2027 完全安装、订阅导入与 TUN 分流指南"
+description: "Windows、macOS 与 Linux 平台 Clash Verge Rev 从零上手全指南：涵盖安装包选型、Mihomo 内核特性、订阅导入、TUN 虚拟网卡、规则覆写与常见故障排查。"
+clientSlug: "clash-verge-rev"
+platforms: "Win / macOS / Linux"
+updatedAt: "2027-12-08"
+faqs:
+  - q: "Clash Verge Rev 和旧版 Clash for Windows (CFW) 有什么区别？"
+    a: "CFW 已于 2023 年底停止维护且不支持 VLESS Reality、Hysteria2 等新一代协议；Clash Verge Rev 基于 Rust (Tauri) 重写界面，内存占用仅约 CFW 的三分之一，并内置最新 Mihomo (Clash.Meta) 内核，是 2027 年桌面端绝对主力。"
+  - q: "Windows 安装 Clash Verge Rev 后开启 TUN 模式失败怎么办？"
+    a: "必须先在「设置 -> Clash Verge 设置」中点击「服务模式 (Service Mode)」右侧的安装按钮，授予管理员权限安装系统服务后，再开启 TUN 开关即可正常创建虚拟网卡。"
+  - q: "macOS 打开提示“文件已损坏，无法打开”如何解决？"
+    a: "这是苹果 Gatekeeper 对未公证开源软件的常规拦截。打开「终端」，执行 sudo xattr -r -d com.apple.quarantine /Applications/Clash\\ Verge.app 并输入开机密码即可正常启动。"
+  - q: "导入订阅链接时提示 Failed to fetch 或超时怎么处理？"
+    a: "先检查电脑是否开启了其他代理软件导致端口冲突；若机场原订阅域名被本地宽带 DNS 污染，可尝试在导入框右侧勾选「使用系统代理更新」或前往机场官网复制最新的防污染备用订阅链接。"
+  - q: "如何让终端（PowerShell / Git / Docker / Cursor）也自动走代理？"
+    a: "最省心的方式是直接开启「TUN 虚拟网卡模式」，开启后系统所有 TCP/UDP 流量（包括命令行工具、UWP 应用与游戏）都会自动接管并按规则分流，无需手动配置 HTTP_PROXY 环境变量。"
+  - q: "日常使用应该选“规则模式”还是“全局模式”？"
+    a: "99% 的场景下强烈建议选择「规则模式（Rule）」。规则模式会自动让国内网站（微信、淘宝、B站、银行）走直连，仅让海外网站与 AI 工具走代理，既不浪费机场流量也不会拖慢国内网速。"
+---
+import ProviderCard from '../../components/ProviderCard.astro';
+
+在原版 Clash for Windows 停止维护之后，**Clash Verge Rev** 凭借极低的内存占用（基于 Rust + Tauri 架构）、活跃的开源社区更新以及对 **Mihomo（原 Clash.Meta）** 新一代内核的完美支持，已经成为 2027 年 Windows、macOS 与 Linux 桌面端最受推荐的代理客户端。
+
+无论你是刚刚接触科学上网的新手，还是需要为 Git、Docker、Cursor IDE 配置稳定跨境研发环境的程序员，这份超过 3,000 字的实战指南都将带你从零完成下载、安全校验、订阅导入、TUN 虚拟网卡配置到高频排障的全流程。
+
+---
+
+## 一、为什么 2027 年桌面端首选 Clash Verge Rev？
+
+过去很多用户习惯使用 Electron 封装的客户端，但这类软件往往存在“常驻后台占用 300MB–500MB 内存”“不支持 VLESS / Hysteria2 新协议”“规则集更新缓慢”等痛点。Clash Verge Rev 在架构上彻底解决了这些问题：
+
+1. **极低资源占用**：Tauri 框架直接调用系统原生 WebView，日常最小化到托盘后内存占用通常仅在 40MB–80MB 左右，对轻薄本续航极为友好。
+2. **原生支持全系现代协议**：内置最新 Mihomo 内核，开箱即支持 **VLESS（含 Vision / Reality）**、**Trojan**、**Shadowsocks (AEAD / 2022)**、**Hysteria2** 与 **TUIC v5**。本库收录的 15 家主流 IEPL/IPLC 专线（如神行加速、大佬云、环球梯、光速云）均可无缝接入。
+3. **强大的脚本与覆写（Merge / Script）能力**：支持全局扩展配置与单订阅独立覆写，你可以在不修改机场原订阅的前提下，自定义 ChatGPT、Claude 或公司内网域名的分流规则。
+4. **完善的 TUN 模式与系统服务**：内置一键安装 Service Mode，解决 Windows 下非管理员权限无法接管底层流量的问题。
+
+---
+
+## 二、全平台下载与正确版本选型
+
+请务必通过官方开源仓库（GitHub `clash-verge-rev/clash-verge-rev` Releases 页面）下载，切勿通过第三方不明下载站获取，以防被植入恶意程序。
+
+### 1. Windows 平台选型
+- **绝大多数现代 PC（Intel / AMD 64 位处理器）**：下载 `Clash.Verge_x.x.x_x64-setup.exe`（标准安装版，推荐）或 `x64_portable.zip`（免安装便携版）。
+- **ARM 架构笔记本（如 Surface Pro X / 骁龙 X Elite）**：选择 `arm64-setup.exe`。
+- **安装注意事项**：建议安装路径避开中文目录（例如默认安装在 `C:\Program Files\Clash Verge`），若杀毒软件误报，请核对官方 SHA256 校验值后添加信任。
+
+### 2. macOS 平台选型
+- **Apple Silicon 芯片（M1 / M2 / M3 / M4 系列）**：下载 `Clash.Verge_x.x.x_aarch64.dmg`。
+- **老款 Intel 芯片 Mac**：下载 `Clash.Verge_x.x.x_x64.dmg`。
+- **首次打开拦截解除**：将应用拖入「应用程序」文件夹后，若双击提示“已损坏，无法打开”，请打开终端输入以下命令并回车：
+  ```bash
+  sudo xattr -r -d com.apple.quarantine /Applications/Clash\ Verge.app
+  ```
+
+### 3. Linux 平台选型
+- Ubuntu / Debian 系优先选择 `.deb` 包，使用 `sudo dpkg -i Clash.Verge_*.deb` 安装；Arch 系可通过 AUR 直接安装 `clash-verge-rev-bin`。
+
+---
+
+## 三、从零导入机场订阅与节点测速
+
+安装并启动 Clash Verge Rev 后，按照以下四步即可在 1 分钟内完成联网：
+
+### 第一步：获取 Clash 专用订阅链接
+登录你已购买的机场官网后台（例如神行加速或大佬云），在仪表盘中找到「一键订阅」或「复制订阅地址」。注意：如果后台区分了 V2Ray 订阅与 Clash 订阅，请优先复制 **Clash / Mihomo 通用订阅链接**。
+
+### 第二步：导入并激活配置文件
+1. 点击左侧导航栏的 **订阅（Profiles）**。
+2. 将复制好的订阅链接粘贴到顶部输入框中，点击右侧 **导入（Import）** 按钮。
+3. 导入成功后，下方会出现一张带有剩余流量与到期时间的卡片。**务必用鼠标左键单击该卡片，使其边框高亮变为选中状态**（很多新手导入后忘记点击激活，导致节点列表为空）。
+
+### 第三步：选择路由模式与测速选节点
+1. 点击左侧 **代理（Proxies）** 页面。
+2. 确认顶部路由模式处于 **规则（Rule）** 状态（非特殊调试不建议开全局 Global）。
+3. 点击策略组右侧的「闪电」或「测速」图标，系统会自动对所有节点进行 URLTest 延迟测试。
+4. 优先选择延迟在 `30ms–80ms` 之间的香港、日本或新加坡 IEPL 专线节点；若需使用 ChatGPT / Claude，可在 AI 专属分流组中选择美国或日本原生落地节点。
+
+### 第四步：开启系统代理
+点击左侧 **设置（Settings）**，打开 **系统代理（System Proxy）** 开关。此时浏览器（Chrome / Edge / Safari）即可正常访问 Google、GitHub 与海外流媒体。
+
+---
+
+## 四、进阶必备：开启 TUN 虚拟网卡模式（终端/游戏/全应用接管）
+
+普通「系统代理」仅对遵循系统 HTTP/SOCKS5 代理设置的浏览器有效。如果你在 Windows Terminal 中执行 `git clone`、`npm install`、`curl`，或者使用 Telegram、Discord、Steam、Cursor 等桌面应用，往往会发现它们根本不走系统代理。
+
+此时开启 **TUN 模式** 是最优雅的终极方案：
+
+1. 进入左侧 **设置（Settings）** -> 找到 **Clash Verge 设置**。
+2. 点击 **服务模式（Service Mode）** 右侧的小盾牌/安装按钮，在弹出的系统权限框中点击「是」完成系统服务安装（macOS 需输入开机密码授权）。
+3. 服务状态变为绿色「已启用」后，返回设置顶部，直接打开 **TUN 模式（TUN Mode）** 开关。
+4. 建议点击 TUN 模式右侧的齿轮图标，确认 `Stack` 设为 `System` 或 `Mixed`，并勾选 `自动设置路由（Auto Route）` 与 `严格路由（Strict Route）`。
+
+开启 TUN 后，系统底层会自动创建一张虚拟网卡，所有应用的 TCP 与 UDP 流量都会经过 Mihomo 规则引擎分流：国内应用依然毫秒级直连，海外开发工具与终端命令自动无缝走专线。
+
+---
+
+## 五、高阶技巧：利用“覆写（Merge）”自定义 AI 与内网分流
+
+很多用户希望把特定域名（例如公司内网域名走直连，或者某个小众 AI 站点强制走美国节点）固定下来，但又不想每次更新机场订阅后配置被覆盖。Clash Verge Rev 的 **全局扩展覆写配置** 完美解决了这一痛点：
+
+1. 在 **订阅（Profiles）** 页面，右键点击底部的「全局扩展覆写配置（Merge）」选择编辑。
+2. 你可以使用 `prepend-rules` 在机场原有规则的最前面插入自定义规则，例如：
+   ```yaml
+   prepend-rules:
+     - DOMAIN-SUFFIX,internal.company.com,DIRECT
+     - DOMAIN-SUFFIX,claude.ai,美国节点
+     - DOMAIN-SUFFIX,openai.com,美国节点
+   ```
+3. 保存后无需重启软件，规则即刻生效，且无论后续如何更新机场订阅，你的自定义规则都会永久保留。
+
+---
+
+## 六、高兼容 IEPL 专线机场推荐
+
+为了充分发挥 Clash Verge Rev 与 Mihomo 内核的高性能优势，建议搭配原生支持 **VLESS / Trojan** 且全节点不限设备数的 IEPL 专线服务商：
+
+<ProviderCard slug="shenxing-jiasu" />
+
+如果你偏好自研客户端与 Clash 通用订阅双栖、且需要稳定口碑的主力线路，大佬云同样是桌面端极佳搭档：
+
+<ProviderCard slug="dalaoyun" />

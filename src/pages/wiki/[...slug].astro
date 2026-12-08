@@ -1,0 +1,77 @@
+---
+// src/pages/wiki/[...slug].astro
+import { getCollection } from 'astro:content';
+import WikiLayout from '../../layouts/WikiLayout.astro';
+import ProviderCard from '../../components/ProviderCard.astro';
+import { DOCS_SIDEBAR_GROUPS } from '../../data/providers';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('wiki');
+  const wikiItems = DOCS_SIDEBAR_GROUPS.filter((g) => !g.id.includes('clients')).flatMap((g) =>
+    g.items.map((item) => ({
+      slug: item.href.replace(/^\/wiki\//, ''),
+      title: item.title,
+      category: g.title,
+    }))
+  );
+
+  return wikiItems.map((meta) => {
+    const entry = entries.find((e) => e.slug === meta.slug);
+    return {
+      params: { slug: meta.slug },
+      props: { meta, entry },
+    };
+  });
+}
+
+interface Props {
+  meta: { slug: string; title: string; category: string };
+  entry?: Awaited<ReturnType<typeof getCollection<'wiki'>>>[number];
+}
+
+const { meta, entry } = Astro.props;
+const rendered = entry ? await entry.render() : null;
+const Content = rendered?.Content;
+const headings = rendered?.headings || [
+  { depth: 2, slug: 'overview', text: '一、核心原理解析' },
+  { depth: 2, slug: 'checklist', text: '二、实操排查与选型建议' },
+  { depth: 2, slug: 'providers', text: '三、推荐参考专线' },
+];
+const defaultFaqs = [
+  { q: '为什么建议优先选择 IEPL / IPLC 专线机场？', a: '专线走运营商内网点对点过境，绕开晚高峰拥堵的公网国际出口，延迟更低且丢包率极低。' },
+  { q: 'VLESS、Trojan 和 Shadowsocks 协议该如何选择？', a: '在专线架构下三者均表现稳定；VLESS 性能开销最低、Trojan 伪装 HTTPS 抗干扰强、SS 路由器兼容性最好。' },
+  { q: '开启代理后国内网站变慢怎么办？', a: '请将客户端路由模式切换为「规则模式（Rule）」，并检查是否开启了 Fake-IP 或合理的国内 DNS 分流。' },
+  { q: '订阅链接更新失败或提示超时如何排查？', a: '先核对系统时间是否准确，再尝试关闭系统代理后直连更新，或前往机场官网获取最新备用订阅域名。' },
+  { q: '如何防止单一机场维护导致工作断联？', a: '建议采用「主力月付/年付 + 永久不限时流量包」双订阅方案，如神行加速主力搭配环球梯 ¥39 永久备用包。' },
+];
+---
+
+<WikiLayout
+  title={entry ? entry.data.title : meta.title}
+  description={entry ? entry.data.description : `${meta.category}专题：${meta.title}，结合全库 15 家主流专线实测数据提供可落地的操作指南。`}
+  updatedAt={entry?.data.updatedAt || '2027-12-08'}
+  headings={headings}
+  faqs={entry?.data.faqs || defaultFaqs}
+>
+  {Content ? (
+    <Content />
+  ) : (
+    <>
+      <h2 id="overview">一、核心原理解析</h2>
+      <p>
+        本篇属于 <strong>{meta.category}</strong> 知识库核心条目（<code>src/content/wiki/{meta.slug}.mdx</code>）。在实际跨境办公与日常使用中，线路架构（IEPL / IPLC / BGP）、协议类型（VLESS / Trojan / SS）与本地客户端分流规则共同决定了最终连通率与延迟表现。
+      </p>
+
+      <h2 id="checklist">二、实操排查与选型建议</h2>
+      <ul>
+        <li>优先确认本地客户端已升级至最新 Mihomo / sing-box / Xray 内核，避免老旧版本无法解析 VLESS 或新一代传输参数。</li>
+        <li>遇到节点全超时或订阅更新失败时，先检查系统时间是否准确，并尝试关闭代理后重新拉取订阅或切换备用订阅域名。</li>
+        <li>建议采用「主力月付/年付 + 永久不限时流量包」双订阅冗余，彻底避免单一线路维护导致断联。</li>
+      </ul>
+
+      <h2 id="providers">三、推荐参考专线</h2>
+      <ProviderCard slug="shenxing-jiasu" />
+      <ProviderCard slug="huanqiuti" />
+    </>
+  )}
+</WikiLayout>
